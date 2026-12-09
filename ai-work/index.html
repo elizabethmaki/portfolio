@@ -146,6 +146,8 @@ main.mw{padding:var(--s5) 0 0}
 .mw-font[aria-pressed="true"]{background:var(--sky-tint);border-color:var(--sky-tint-strong)}
 .mw-font:focus-visible{outline:2px solid var(--sky-text);outline-offset:3px}
 
+.mw-stage{max-width:800px}
+
 </style>
 <script data-goatcounter="https://elizabethmaki.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -168,7 +170,7 @@ main.mw{padding:var(--s5) 0 0}
       <div class="mw-fonts" id="fonts" role="group" aria-labelledby="lblFont"></div></div>
   </section>
 
-  <div class="mw-stage"><canvas id="stage" width="1040" height="600" role="img" aria-label="Your word, filled with moving texture over a tinted photo"></canvas></div>
+  <div class="mw-stage"><canvas id="stage" width="1200" height="627" role="img" aria-label="Your word, filled with moving texture over a tinted photo"></canvas></div>
 
   <div class="mw-bar" id="playbar">
     <button class="mw-link" id="surp" type="button">Surprise me</button>
@@ -199,7 +201,7 @@ main.mw{padding:var(--s5) 0 0}
 
 <script>
 (function(){
-var PW=1040,PH=600,AR=PW/PH;
+var PW=1200,PH=627,AR=PW/PH;
 var $=function(i){return document.getElementById(i)};
 function hx(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function lin(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}
@@ -327,7 +329,7 @@ function renderBg(crop,mood,fl,w,h,withTex,target){
   var cv=target||document.createElement('canvas');cv.width=w;cv.height=h;var x=cv.getContext('2d');
   var t2=w===PW?tmp:document.createElement('canvas'),c2=w===PW?tctx:null;
   if(!c2){t2.width=w;t2.height=h;c2=t2.getContext('2d',{willReadFrequently:true})}
-  c2.drawImage(crop.img,0,0,w,h);var d=c2.getImageData(0,0,w,h),p=d.data,n=w*h,m=MOODS[mood],L=rampLUT(bgStops(m,interiorSide(m))),f=flatFn(fl),tf=withTex?buildTex(crop.tex):null;
+  var iw=crop.img.width,ih=crop.img.height,sc=Math.max(w/iw,h/ih),sw=w/sc,sh=h/sc;c2.drawImage(crop.img,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);var d=c2.getImageData(0,0,w,h),p=d.data,n=w*h,m=MOODS[mood],L=rampLUT(bgStops(m,interiorSide(m))),f=flatFn(fl),tf=withTex?buildTex(crop.tex):null;
   for(var i=0;i<n;i++){var v=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;var u=(v-crop.lo)/(crop.hi-crop.lo);u=u<0?0:u>1?1:u;u=f(u);var k=(u*255+.5|0)*3;
     var tv=tf?tf[i]:0,r=L[k]+tv,g=L[k+1]+tv,b=L[k+2]+tv;
     p[i*4]=r<0?0:r>255?255:r;p[i*4+1]=g<0?0:g>255?255:g;p[i*4+2]=b<0?0:b>255?255:b}
@@ -344,12 +346,12 @@ var layerU=null,layerS=null,patU=null,patS=null;
 var fc=document.createElement('canvas'),fx=fc.getContext('2d'),mc=document.createElement('canvas'),mx=mc.getContext('2d');
 function buildUnder(done){
   loadTex('c_'+st.under,function(im){
-    var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+    var c=document.createElement('canvas');c.width=im.width*2;c.height=im.height*2;var x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
     var d=x.getImageData(0,0,c.width,c.height),p=d.data,k=CFG.u.con,LT=new Uint8Array(256);for(var q=0;q<256;q++){var v=(q/255-.5)*k+.5;LT[q]=Math.max(0,Math.min(255,v*255+.5))}
     for(var i=0;i<p.length;i+=4){p[i]=LT[p[i]];p[i+1]=LT[p[i+1]];p[i+2]=LT[p[i+2]]}x.putImageData(d,0,0);
     layerU=mirrorTile(c);patU=null;done&&done()})}
 function buildScreen(done){loadTex('s_'+st.screen,function(im){
-  var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  var c=document.createElement('canvas');c.width=im.width*2;c.height=im.height*2;var x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
   var d=x.getImageData(0,0,c.width,c.height),p=d.data,k=CFG.s.con,tn=[255,255,255];
   for(var i=0;i<p.length;i+=4){var v=(p[i]/255-.5)*k+.5;v=v<0?0:v>1?1:v;p[i]=v*tn[0];p[i+1]=v*tn[1];p[i+2]=v*tn[2]}
   x.putImageData(d,0,0);layerS=mirrorTile(c);patS=null;done&&done()})}
@@ -417,7 +419,7 @@ function buildFonts(){var box=$('fonts');box.innerHTML='';FONTS.forEach(function
 function buildThumbs(){
   var box=$('thumbs');box.innerHTML='';var ids=compat(st.mood);
   ids.forEach(function(id){var c=CROPS[id],pair=evalPair(c,st.mood),b=el('button','mw-thumb');b.type='button';b.setAttribute('aria-pressed',id===st.crop?'true':'false');b.setAttribute('aria-label',c.photo+' background');
-    b.appendChild(renderBg(c,st.mood,pair.fl,260,150,false));b.onclick=function(){st.crop=id;refreshAll();buildThumbs()};box.appendChild(b)})}
+    b.appendChild(renderBg(c,st.mood,pair.fl,260,136,false));b.onclick=function(){st.crop=id;refreshAll();buildThumbs()};box.appendChild(b)})}
 function setFont(i){st.font=(i+FONTS.length)%FONTS.length;var f=FONTS[st.font];
   (document.fonts&&document.fonts.load?document.fonts.load(fcss(f,100)):Promise.resolve()).then(function(){layoutWord();kick()},function(){layoutWord();kick()});
   layoutWord();kick();syncUI()}
@@ -512,7 +514,7 @@ function gifBytes(idxFrames,pal,w,h,delay){
 var gifBusy=false;
 $('gif').onclick=function(){
   if(gifBusy)return;gifBusy=true;var btn=$('gif'),label=btn.textContent,was=st.paused;st.paused=true;btn.disabled=true;
-  var FW=520,FH=300,N=40,FPS=12,SC=5,frames=[],cv=document.createElement('canvas');cv.width=FW;cv.height=FH;var cx=cv.getContext('2d',{willReadFrequently:true});
+  var FW=600,FH=314,N=40,FPS=12,SC=5,frames=[],cv=document.createElement('canvas');cv.width=FW;cv.height=FH;var cx=cv.getContext('2d',{willReadFrequently:true});
   var dtv=SC/FPS,t=performance.now()/1000,i=0;
   function done(){st.paused=was;btn.disabled=false;btn.textContent=label;gifBusy=false;kick()}
   (function grab(){
