@@ -148,6 +148,16 @@ main.mw{padding:var(--s5) 0 0}
 
 .mw-stage{max-width:800px}
 
+.mw-bar{gap:var(--s3)}
+.mw-icon{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink);border:1.5px solid var(--surface-border)}
+.mw-icon:hover{border-color:var(--sky-text)}
+.mw-icon[aria-expanded="true"]{background:var(--sky-tint);border-color:var(--sky-tint-strong)}
+.mw-icon:focus-visible{outline:2px solid var(--sky-text);outline-offset:3px}
+.mw-save{margin-left:auto}
+.mw-wordline{gap:var(--s2) var(--s3)}
+.mw-label small{display:none}
+.mw-bar{max-width:800px}
+
 </style>
 <script data-goatcounter="https://elizabethmaki.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -164,19 +174,18 @@ main.mw{padding:var(--s5) 0 0}
   </header>
 <main class="mw" id="main"><div class="mw-in">
   <section class="mw-pick mw-top" aria-label="Word and typeface">
-    <div class="mw-row"><p class="mw-label" id="lblWord">Word<small>Up to 24 characters. Long words wrap to a second line.</small></p>
-      <div class="mw-wordline"><label class="sr-only" for="word">Your word</label><input class="mw-input" type="text" id="word" maxlength="24" value="try me" autocomplete="off" spellcheck="false"><span class="mw-count" id="count">6 / 24</span></div></div>
-    <div class="mw-row"><p class="mw-label" id="lblFont">Typeface<small>Pick one, or use the up and down arrow keys in the word box</small></p>
+    <div class="mw-row"><p class="mw-label" id="lblWord">Word</p>
+      <div class="mw-wordline"><label class="sr-only" for="word">Your word</label><input class="mw-input" type="text" id="word" maxlength="24" value="try me" autocomplete="off" spellcheck="false"><span class="mw-count" id="count">6 / 24</span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="surp" type="button">Surprise me</button></div></div>
+    <div class="mw-row"><p class="mw-label" id="lblFont">Typeface</p>
       <div class="mw-fonts" id="fonts" role="group" aria-labelledby="lblFont"></div></div>
   </section>
 
   <div class="mw-stage"><canvas id="stage" width="1200" height="627" role="img" aria-label="Your word, filled with moving texture over a tinted photo"></canvas></div>
 
   <div class="mw-bar" id="playbar">
-    <button class="mw-link" id="surp" type="button">Surprise me</button>
+    <button class="mw-icon" id="controls" type="button" aria-expanded="false" aria-controls="adv" aria-label="Controls" title="Controls"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     <button class="mw-link" id="shuf" type="button">Switch fill</button>
-    <button class="mw-link" id="controls" type="button" aria-expanded="false" aria-controls="adv">Controls</button>
-    <button class="mw-link" id="gif" type="button">Save GIF</button>
+    <button class="ds-btn ds-btn--secondary ds-btn--sm mw-save" id="gif" type="button">Save GIF</button>
     <p class="sr-only" id="status" aria-live="polite"></p>
   </div>
 
@@ -187,11 +196,11 @@ main.mw{padding:var(--s5) 0 0}
   </section>
 
   <section class="mw-pick" aria-label="Choices">
-    <div class="mw-row"><p class="mw-label" id="lblMood">Mood<small>The color family</small></p><div class="mw-chips" id="chips" role="group" aria-labelledby="lblMood"></div></div>
-    <div class="mw-row"><p class="mw-label" id="lblBg">Background<small>A close crop of a photo</small></p>
+    <div class="mw-row"><p class="mw-label" id="lblMood">Mood</p><div class="mw-chips" id="chips" role="group" aria-labelledby="lblMood"></div></div>
+    <div class="mw-row"><p class="mw-label" id="lblBg">Background</p>
       <div><div class="mw-seg" role="group" aria-label="Background tone"><button type="button" id="tdark" aria-pressed="false">Darker</button><button type="button" id="tlight" aria-pressed="false">Lighter</button></div>
       <div class="mw-thumbs" id="thumbs" role="group" aria-labelledby="lblBg"></div>
-      <p class="mw-hint">Darker and lighter switch off when a photo cannot carry both.</p></div></div>
+</div></div>
   </section>
 
   
