@@ -39,7 +39,7 @@ body{background:#fff;color:var(--text);font-family:var(--font-sans);font-weight:
 .page{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .gut{padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
 .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--s4)}
-.band{background:url("img/home-band.jpg") center/cover no-repeat;padding-block:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex:0 0 auto;margin:var(--s2) var(--s2) 0;border-radius:12px}
+.band{background:url("img/nav-gradient.webp") center/cover no-repeat;padding-block:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex:0 0 auto;margin:var(--s2) var(--s2) 0;border-radius:12px}
 .name{white-space:nowrap;font-family:var(--font-display);font-weight:500;font-size:1.45rem;color:var(--ink);text-decoration:none;background:rgba(246,243,236,.92);padding:5px 12px;border-radius:8px;line-height:1.2}
 nav{display:flex;gap:2px;background:rgba(246,243,236,.92);border-radius:8px;padding:4px}
 nav a{white-space:nowrap;font-weight:500;color:var(--ink);text-decoration:none;font-size:.95rem;padding:6px 12px;border-radius:6px}
@@ -69,7 +69,7 @@ a:focus-visible{outline:2px solid var(--sky-text);outline-offset:2px}
 .stage.logo img{object-fit:contain}
 .two2{grid-column:span 2}
 .page{position:relative}
-.page.nw .band{background-image:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)),url("img/home-band-nw.jpg")}
+.page.nw .band{background-image:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)),url("img/nav-gradient.webp")}
 .page.nw .name,.page.nw nav{background:transparent}
 .page.nw nav a:hover{background:rgba(255,255,255,.7)}
 .tog{display:flex;gap:var(--s1);flex-wrap:wrap}
@@ -234,18 +234,15 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
 .about{padding-bottom:var(--s5)}
 @media (max-width:900px){.wr-cards{grid-template-columns:1fr}.about .ph,.about .ab{grid-column:1 / -1}.about{row-gap:var(--s3)}}
 
-.fun{position:fixed;z-index:50;right:var(--s3);bottom:var(--s3);width:min(300px,calc(100vw - 2*var(--s3)));background:url("img/home-band-nw.jpg") center/cover no-repeat;border-radius:14px;padding:var(--s1);box-shadow:0 8px 24px -10px rgba(20,18,16,.3);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.fun{position:fixed;z-index:50;right:var(--s3);bottom:var(--s3);max-width:calc(100vw - 2*var(--s3));background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)),url("img/nav-gradient.webp") 68% center/cover no-repeat;border-radius:12px;padding:var(--s2) calc(var(--s2) + 34px) var(--s2) var(--s3);box-shadow:0 8px 24px -10px rgba(20,18,16,.3);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
 .fun.on{opacity:1;transform:none;pointer-events:auto}
 .fun[hidden]{display:none}
-.fun .in{position:relative;background:rgba(255,255,255,.86);border-radius:10px;padding:var(--s2) var(--s3) var(--s3)}
-.fun h2{font-family:var(--font-display);font-weight:700;font-size:1.25rem;line-height:1.2;margin:0 var(--s4) var(--s1) 0}
-.fun h2 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--sky);text-decoration-thickness:2px;text-underline-offset:4px}
-.fun h2 a::after{content:"";position:absolute;inset:0;border-radius:10px}
-.fun:hover h2 a{background:var(--sky-tint)}
-.fun p{margin:0;font-size:.9rem;line-height:1.5;color:var(--text)}
-.fun .x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:2;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
-.fun .x:hover{background:var(--sky-tint);color:var(--ink)}
-.fun a:focus-visible,.fun .x:focus-visible{outline:2px solid var(--sky-text);outline-offset:3px}
+.fun h2{font-family:var(--font-display);font-weight:700;font-size:1.3rem;line-height:1.2;margin:0}
+.fun h2 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;white-space:nowrap}
+.fun h2 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.fun .x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:2;top:50%;right:8px;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.fun .x:hover{background:rgba(255,255,255,.7)}
+.fun a:focus-visible,.fun .x:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.fun{transition:none}}
 @media (max-width:900px){.fun{right:var(--s2);bottom:var(--s2)}}
 </style>
@@ -481,11 +478,8 @@ window.addEventListener('resize',function(){document.querySelectorAll('.expand')
 
 
 <aside class="fun" id="fun" role="complementary" aria-label="Something fun" hidden>
-  <div class="in">
-    <button type="button" class="x" id="funx" aria-label="Close"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-    <h2><a href="ai-work/">Something fun <span aria-hidden="true">&raquo;</span></a></h2>
-    <p>Type a word, fill the letters with drifting color, and save it as a GIF.</p>
-  </div>
+  <h2><a href="ai-work/">Something fun <span aria-hidden="true">&raquo;</span></a></h2>
+  <button type="button" class="x" id="funx" aria-label="Close"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </aside>
 <script>
 (function(){var f=document.getElementById('fun'),k='fun-dismissed';
