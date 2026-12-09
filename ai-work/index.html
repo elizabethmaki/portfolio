@@ -81,12 +81,11 @@ main.mw{max-width:var(--width-page);margin:0 auto;padding:var(--space-7) var(--s
 .mw-lead{font-size:1.1rem;line-height:1.6;font-weight:400;color:var(--text);margin:0 0 var(--space-5);max-width:62ch}
 .mw-stage{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;line-height:0;background:var(--chip-neutral)}
 .mw-stage canvas{width:100%;height:auto;display:block}
-/* playbar: the one row that is always in reach */
-.mw-bar{position:sticky;bottom:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin:var(--space-3) calc(var(--space-5) * -1) 0;padding:var(--space-3) var(--space-5);background:var(--bone);border-top:1px solid var(--line)}
-.mw-bar::after{content:"";position:absolute;inset:0;background-image:var(--grain);mix-blend-mode:multiply;opacity:.12;pointer-events:none}
-.mw-bar>*{position:relative;z-index:1}
-.mw-status{flex:1 1 220px;margin:0;font-size:.95rem;line-height:1.4;color:var(--muted);min-width:0}
-.mw-tools{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+/* quiet row under the image: three text actions */
+.mw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-5);margin-top:var(--space-3)}
+.mw-link{font:500 15px var(--font-sans);color:var(--rust-text);background:none;border:0;border-bottom:1px solid currentColor;padding:6px 0;cursor:pointer;transition:color var(--dur-hover) var(--ease-turn)}
+.mw-link:hover,.mw-link[aria-expanded="true"]{color:var(--ink)}
+.mw-link:focus-visible{outline:2px solid var(--rust);outline-offset:3px;border-radius:2px}
 /* buttons: components.css, trimmed to what this page uses */
 .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);font-family:var(--font-sans);font-weight:500;font-size:15px;line-height:1;text-decoration:none;cursor:pointer;padding:14px 24px;border:1px solid transparent;border-radius:var(--radius-sm);transition:background var(--dur-hover) var(--ease-turn),border-color var(--dur-hover) var(--ease-turn),color var(--dur-hover) var(--ease-turn)}
 .ds-btn--sm{padding:10px 16px;font-size:14px}
@@ -138,7 +137,7 @@ main.mw{max-width:var(--width-page);margin:0 auto;padding:var(--space-7) var(--s
 .credits{margin:var(--space-7) 0 0;padding:var(--space-5) 0 var(--space-8);border-top:1px solid var(--line);font-size:.8rem;line-height:1.65;color:var(--muted);max-width:80ch}
 .credits p{margin:0}
 @media (max-width:820px){.mw-row{grid-template-columns:1fr}.mw-label{padding-top:0}}
-@media (max-width:640px){.mw-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.mw-tools .ds-btn{padding:10px 12px;font-size:13.5px}main.mw{padding:var(--space-6) 16px 0}.mw-bar{margin-inline:-16px;padding:var(--space-3) 16px}.mw-grid{grid-template-columns:1fr}.mw-sel,.srow{grid-template-columns:1fr 1fr}.srow{grid-template-columns:100px 1fr 54px}.mw-thumbs{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+@media (max-width:640px){main.mw{padding:var(--space-6) 16px 0}.mw-grid{grid-template-columns:1fr}.mw-sel,.srow{grid-template-columns:1fr 1fr}.srow{grid-template-columns:100px 1fr 54px}.mw-thumbs{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
 @media (prefers-reduced-motion:reduce){.ds-btn,.mw-chip{transition:none}}
 
 </style>
@@ -156,15 +155,19 @@ main.mw{max-width:var(--width-page);margin:0 auto;padding:var(--space-7) var(--s
   <div class="mw-stage"><canvas id="stage" width="1040" height="600" role="img" aria-label="Your word, filled with moving texture over a tinted photo"></canvas></div>
 
   <div class="mw-bar" id="playbar">
-    <button class="ds-btn ds-btn--primary" id="pause" type="button" aria-pressed="false">Pause</button>
-    <p class="mw-status" id="status" aria-live="polite"></p>
-    <div class="mw-tools">
-      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="surp" type="button">Surprise me</button>
-      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="controls" type="button" aria-expanded="false" aria-controls="adv">Controls</button>
-      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="gif" type="button">Save GIF</button>
-      <button class="ds-btn ds-btn--secondary ds-btn--sm" id="share" type="button">Copy link</button>
-    </div>
+    <button class="mw-link" id="surp" type="button">Surprise me</button>
+    <button class="mw-link" id="shuf" type="button">Switch fill</button>
+    <button class="mw-link" id="controls" type="button" aria-expanded="false" aria-controls="adv">Controls</button>
+    <button class="mw-link" id="gif" type="button">Save GIF</button>
+    <p class="sr-only" id="status" aria-live="polite"></p>
   </div>
+
+  <section class="mw-adv" id="adv" hidden aria-label="Advanced controls">
+    <h2>Controls</h2>
+    <p>Two layers fill the letters. The color texture sits underneath and the black and white screen sits on top. Each one drifts on its own schedule, so small changes here compound.</p>
+    <div class="mw-grid" id="sets"></div>
+    <div class="mw-adv-foot"><button class="ds-btn ds-btn--secondary ds-btn--sm" id="reset" type="button">Reset to defaults</button></div>
+  </section>
 
   <section class="mw-pick" aria-label="Choices">
     <div class="mw-row"><p class="mw-label" id="lblMood">Mood<small>The color family</small></p><div class="mw-chips" id="chips" role="group" aria-labelledby="lblMood"></div></div>
@@ -178,12 +181,7 @@ main.mw{max-width:var(--width-page);margin:0 auto;padding:var(--space-7) var(--s
       <p class="mw-hint">Long words wrap to a second line. Press the up and down arrow keys in the word box to change typeface.</p></div></div>
   </section>
 
-  <section class="mw-adv" id="adv" hidden aria-label="Advanced controls">
-    <h2>Controls</h2>
-    <p>Two layers fill the letters. The color texture sits underneath and the black and white screen sits on top. Each one drifts on its own schedule, so small changes here compound.</p>
-    <div class="mw-grid" id="sets"></div>
-    <div class="mw-adv-foot"><button class="ds-btn ds-btn--secondary ds-btn--sm" id="shuf" type="button">New textures</button><button class="ds-btn ds-btn--secondary ds-btn--sm" id="reset" type="button">Reset to defaults</button></div>
-  </section>
+  
 
   <footer class="credits" id="credits-wrap"><p id="credits"></p></footer>
 </main>
@@ -516,7 +514,7 @@ $('gif').onclick=function(){
           }).catch(function(){}).then(done)}})()}})()};
 
 /* ---------- events ---------- */
-function setPaused(p){st.paused=p;$('pause').textContent=p?'Play':'Pause';$('pause').setAttribute('aria-pressed',String(p));kick()}
+function setPaused(p){st.paused=p;kick()}
 $('word').addEventListener('input',function(){var v=this.value.replace(/[\u0000-\u001f]/g,'').slice(0,24);if(v!==this.value)this.value=v;st.word=v;layoutWord();kick();syncUI()});
 $('fprev').onclick=function(){setFont(st.font-1)};$('fnext').onclick=function(){setFont(st.font+1)};
 document.addEventListener('keydown',function(e){
@@ -526,13 +524,9 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&!$('adv').hidden){$('adv').hidden=true;$('controls').setAttribute('aria-expanded','false');$('controls').focus()}});
 $('shuf').onclick=function(){st.under=pick(poolFor(st.mood));st.screen=pick(SCREEN);dU=mkDrift(CFG.u);dS=mkDrift(CFG.s);buildUnder(function(){buildScreen(function(){layoutWord();kick();syncUI()})})};
 $('tdark').onclick=function(){setTone('dark')};$('tlight').onclick=function(){setTone('pale')};
-$('pause').onclick=function(){setPaused(!st.paused)};
 $('surp').onclick=function(){st.mood=Math.floor(Math.random()*MOODS.length);st.crop=pick(compat(st.mood));st.under=pick(poolFor(st.mood));st.screen=pick(SCREEN);dU=mkDrift(CFG.u);dS=mkDrift(CFG.s);st.font=Math.floor(Math.random()*FONTS.length);refreshAll();buildThumbs();setFont(st.font)};
 $('controls').onclick=function(){var open=$('adv').hidden;$('adv').hidden=!open;this.setAttribute('aria-expanded',String(open));if(open)$('adv').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
 $('reset').onclick=resetCfg;
-$('share').onclick=function(){writeHash();var url=location.href,note=function(m){var b=$('share'),o=b.dataset.l||b.textContent;b.dataset.l=o;b.textContent=m;setTimeout(function(){b.textContent=o},1800)};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){note('Link copied')},function(){note('Copy from the address bar')});else note('Copy from the address bar')};
-$('pause').setAttribute('aria-pressed',String(st.paused));if(st.paused)$('pause').textContent='Play';
 
 /* ---------- boot ---------- */
 buildChips();buildSettingsLater();
