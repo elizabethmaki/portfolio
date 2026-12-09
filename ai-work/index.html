@@ -139,6 +139,12 @@ main.mw{max-width:var(--width-page);margin:0 auto;padding:var(--space-7) var(--s
 @media (max-width:820px){.mw-row{grid-template-columns:1fr}.mw-label{padding-top:0}}
 @media (max-width:640px){main.mw{padding:var(--space-6) 16px 0}.mw-grid{grid-template-columns:1fr}.mw-sel,.srow{grid-template-columns:1fr 1fr}.srow{grid-template-columns:100px 1fr 54px}.mw-thumbs{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
 @media (prefers-reduced-motion:reduce){.ds-btn,.mw-chip{transition:none}}
+body{background:#fff}
+body::before{display:none}
+.mw-adv,.mw-chip,.mw-seg button,.mw-input,.mw-sel select{--bone:#fff}
+.mw-adv,.mw-chip,.mw-seg button,.mw-input,.mw-sel select{background-color:#fff}
+.mw-chip[aria-pressed="true"]{background-color:var(--rust-tint)}
+.mw-seg button[aria-pressed="true"]{background-color:var(--ink)}
 
 </style>
 <script data-goatcounter="https://elizabethmaki.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
