@@ -290,6 +290,9 @@ function liftTo(h,minL){var c=h,k=0;while(lumHex(c)<minL&&k<24){c=mix(c,'#FFFFFF
 function bgStops(m,side){
   if(side==='light'){var d0=dimTo(mix(m.s[0],'#000000',.2),.03),d2=dimTo(mix(m.s[0],m.s[1],.5),.2);return [d0,mix(d0,d2,.5),d2]}
   return [liftTo(mix(m.s[1],m.s[2],.4),.45),liftTo(mix(m.s[1],m.s[2],.65),.6),liftTo(mix(m.s[1],m.s[2],.9),.78)]}
+function wideStops(m,side){
+  if(side==='light')return [dimTo(mix(m.s[0],'#000000',.5),.012),dimTo(mix(m.s[0],m.s[1],.55),.16),dimTo(mix(m.s[1],m.s[2],.6),.46)];
+  return [dimTo(mix(m.s[0],m.s[1],.5),.2),liftTo(mix(m.s[1],m.s[2],.6),.6),liftTo(mix(m.s[2],'#FFFFFF',.55),.92)]}
 function flatFn(fl){return function(u){return !fl?u:(fl.f!==undefined?fl.f+(1-fl.f)*u:fl.c*u)}}
 var ATT={dark:[{f:0},{f:.15},{f:.3},{f:.45}],light:[{c:1},{c:.85},{c:.7},{c:.55}]};
 /* can this background carry a word in this mood, and how much does it need flattening? */
@@ -338,9 +341,10 @@ function renderBg(crop,mood,fl,w,h,withTex,target){
   var cv=target||document.createElement('canvas');cv.width=w;cv.height=h;var x=cv.getContext('2d');
   var t2=w===PW?tmp:document.createElement('canvas'),c2=w===PW?tctx:null;
   if(!c2){t2.width=w;t2.height=h;c2=t2.getContext('2d',{willReadFrequently:true})}
-  var iw=crop.img.width,ih=crop.img.height,sc=Math.max(w/iw,h/ih),sw=w/sc,sh=h/sc;c2.drawImage(crop.img,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);var d=c2.getImageData(0,0,w,h),p=d.data,n=w*h,m=MOODS[mood],L=rampLUT(bgStops(m,interiorSide(m))),f=flatFn(fl),tf=withTex?buildTex(crop.tex):null;
-  for(var i=0;i<n;i++){var v=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;var u=(v-crop.lo)/(crop.hi-crop.lo);u=u<0?0:u>1?1:u;u=f(u);var k=(u*255+.5|0)*3;
-    var tv=tf?tf[i]:0,r=L[k]+tv,g=L[k+1]+tv,b=L[k+2]+tv;
+  var iw=crop.img.width,ih=crop.img.height,sc=Math.max(w/iw,h/ih),sw=w/sc,sh=h/sc;c2.drawImage(crop.img,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);var d=c2.getImageData(0,0,w,h),p=d.data,n=w*h,m=MOODS[mood],L=rampLUT(bgStops(m,interiorSide(m))),LW=rampLUT(wideStops(m,interiorSide(m))),f=flatFn(fl),tf=withTex?buildTex(crop.tex):null;
+  for(var i=0;i<n;i++){var v=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;var u=(v-crop.lo)/(crop.hi-crop.lo);u=u<0?0:u>1?1:u;var px=(i%w)/w,py=((i/w)|0)/h,dx=Math.max(.04-px,0,px-.96),dy=Math.max(.3-py,0,py-.7),dd=Math.sqrt(dx*dx+dy*dy)/.3;dd=dd>1?1:dd;var wg=1-dd*dd*(3-2*dd);
+    var k0=(u*255+.5|0)*3;u=f(u);var k=(u*255+.5|0)*3;
+    var tv=tf?tf[i]:0,r=L[k]*wg+LW[k0]*(1-wg)+tv,g=L[k+1]*wg+LW[k0+1]*(1-wg)+tv,b=L[k+2]*wg+LW[k0+2]*(1-wg)+tv;
     p[i*4]=r<0?0:r>255?255:r;p[i*4+1]=g<0?0:g>255?255:g;p[i*4+2]=b<0?0:b>255?255:b}
   x.putImageData(d,0,0);return cv}
 
