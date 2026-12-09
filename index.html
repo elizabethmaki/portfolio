@@ -234,14 +234,16 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
 .about{padding-bottom:var(--s5)}
 @media (max-width:900px){.wr-cards{grid-template-columns:1fr}.about .ph,.about .ab{grid-column:1 / -1}.about{row-gap:var(--s3)}}
 
-.fun{position:fixed;z-index:50;right:var(--s3);bottom:var(--s3);width:min(300px,calc(100vw - 2*var(--s3)));background:#fff;border:1px solid var(--surface-border);border-radius:14px;padding:var(--s3) var(--s3) var(--s3);box-shadow:0 8px 24px -10px rgba(20,18,16,.25);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.fun{position:fixed;z-index:50;right:var(--s3);bottom:var(--s3);width:min(300px,calc(100vw - 2*var(--s3)));background:url("img/home-band-nw.jpg") center/cover no-repeat;border-radius:14px;padding:var(--s1);box-shadow:0 8px 24px -10px rgba(20,18,16,.3);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
 .fun.on{opacity:1;transform:none;pointer-events:auto}
 .fun[hidden]{display:none}
-.fun h2{font-family:var(--font-display);font-weight:600;font-size:1.25rem;line-height:1.2;color:var(--ink);margin:0 0 var(--s1)}
-.fun p{margin:0 0 var(--s2);font-size:.9rem;line-height:1.5;color:var(--muted)}
-.fun .go{display:inline-block;font-size:.9rem;font-weight:500;color:var(--ink);text-decoration:none;background:var(--sky-tint);border:1.5px solid var(--sky-tint-strong);border-radius:99px;padding:6px 16px}
-.fun .go:hover{border-color:var(--sky-text)}
-.fun .x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.fun .in{position:relative;background:rgba(255,255,255,.86);border-radius:10px;padding:var(--s2) var(--s3) var(--s3)}
+.fun h2{font-family:var(--font-display);font-weight:700;font-size:1.25rem;line-height:1.2;margin:0 var(--s4) var(--s1) 0}
+.fun h2 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--sky);text-decoration-thickness:2px;text-underline-offset:4px}
+.fun h2 a::after{content:"";position:absolute;inset:0;border-radius:10px}
+.fun:hover h2 a{background:var(--sky-tint)}
+.fun p{margin:0;font-size:.9rem;line-height:1.5;color:var(--text)}
+.fun .x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:2;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .fun .x:hover{background:var(--sky-tint);color:var(--ink)}
 .fun a:focus-visible,.fun .x:focus-visible{outline:2px solid var(--sky-text);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.fun{transition:none}}
@@ -479,10 +481,11 @@ window.addEventListener('resize',function(){document.querySelectorAll('.expand')
 
 
 <aside class="fun" id="fun" role="complementary" aria-label="Something fun" hidden>
-  <button type="button" class="x" id="funx" aria-label="Close"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-  <h2>Something fun</h2>
-  <p>Type a word, fill the letters with drifting color, and save it as a GIF.</p>
-  <a class="go" href="ai-work/">Try it</a>
+  <div class="in">
+    <button type="button" class="x" id="funx" aria-label="Close"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    <h2><a href="ai-work/">Something fun <span aria-hidden="true">&raquo;</span></a></h2>
+    <p>Type a word, fill the letters with drifting color, and save it as a GIF.</p>
+  </div>
 </aside>
 <script>
 (function(){var f=document.getElementById('fun'),k='fun-dismissed';
