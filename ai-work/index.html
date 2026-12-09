@@ -248,7 +248,9 @@ var CROPS=[
 var CREDITS={}; /* photo name -> credit line, to be filled in */
 /* each mood gets a pool of real color textures whose own colors sit near the mood, so the letters carry several colors but still feel related */
 var PL=[[['halftone','pastel'],['ink','ice','pour','cloth']],[['reeded','flareB','bark','coral'],['sand','flareA','smoke']],[['halftone','pastel','coral'],['ice','ink','pour']],[['reeded','coral','flareB'],['sand','flareA','paint','smoke']],[['halftone','bark'],['cloth','ink','concrete','stone','smoke']],[['pastel','halftone','bark'],['smoke','concrete','stone','paint','pour']],[['coral','pastel','reeded'],['flareA','sand','paint']],[['bark','flareB','halftone'],['cloth','ink','concrete']],[['pastel','coral','halftone'],['ice','pour','ink']],[['pastel','bark','halftone','coral'],['stone','smoke','concrete','ink']]];
-function poolFor(mood){return PL[mood][interiorSide(MOODS[mood])==='light'?0:1]}
+var ALLU=['bark','cloth','concrete','coral','flareA','flareB','halftone','ice','ink','paint','pastel','plaster','pour','reeded','sand','smoke','stone'];
+function poolFor(mood){return ALLU}
+function poolForOld(mood){return PL[mood][interiorSide(MOODS[mood])==='light'?0:1]}
 var UNDER=['coral'],SCREEN=['rain','swirl','paint','reeded','ice','pour'];
 var FONTS=[
  {n:'Alfa Slab One',fam:'Alfa Slab One',w:400,fb:'serif'},
@@ -296,7 +298,8 @@ function wideStops(m,side){
 function flatFn(fl){return function(u){return !fl?u:(fl.f!==undefined?fl.f+(1-fl.f)*u:fl.c*u)}}
 var ATT={dark:[{f:0},{f:.15},{f:.3},{f:.45}],light:[{c:1},{c:.85},{c:.7},{c:.55}]};
 /* can this background carry a word in this mood, and how much does it need flattening? */
-function evalPair(crop,mood){
+function evalPair(crop,mood){return {side:interiorSide(MOODS[mood]),fl:null,ratio:9,cost:0}}
+function evalPairOld(crop,mood){
   var m=MOODS[mood],side=interiorSide(m),stops=bgStops(m,side),fr=fillRange(m,side),best=null,LUT=rampLUT(stops);
   function lumU(u){var i=Math.max(0,Math.min(255,Math.round(u*255)));return rl(LUT[i*3],LUT[i*3+1],LUT[i*3+2])}
   ATT[side].forEach(function(fl,idx){
