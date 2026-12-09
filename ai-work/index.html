@@ -139,6 +139,13 @@ main.mw{padding:var(--s5) 0 0}
 @media (max-width:820px){.mw-row{grid-template-columns:1fr}}
 @media (max-width:640px){main.mw{padding:var(--s4) 0 0}}
 
+.mw-top{margin-top:0;margin-bottom:var(--s4)}
+.mw-fonts{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.mw-font{border:1.5px solid var(--surface-border);border-radius:99px;background:#fff;color:var(--ink);padding:6px 16px;cursor:pointer;line-height:1.3;transition:border-color var(--dur-hover) var(--ease-turn),background var(--dur-hover) var(--ease-turn)}
+.mw-font:hover{border-color:var(--sky-text)}
+.mw-font[aria-pressed="true"]{background:var(--sky-tint);border-color:var(--sky-tint-strong)}
+.mw-font:focus-visible{outline:2px solid var(--sky-text);outline-offset:3px}
+
 </style>
 <script data-goatcounter="https://elizabethmaki.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -154,6 +161,13 @@ main.mw{padding:var(--s5) 0 0}
     </nav>
   </header>
 <main class="mw" id="main"><div class="mw-in">
+  <section class="mw-pick mw-top" aria-label="Word and typeface">
+    <div class="mw-row"><p class="mw-label" id="lblWord">Word<small>Up to 24 characters. Long words wrap to a second line.</small></p>
+      <div class="mw-wordline"><label class="sr-only" for="word">Your word</label><input class="mw-input" type="text" id="word" maxlength="24" value="try me" autocomplete="off" spellcheck="false"><span class="mw-count" id="count">6 / 24</span></div></div>
+    <div class="mw-row"><p class="mw-label" id="lblFont">Typeface<small>Pick one, or use the up and down arrow keys in the word box</small></p>
+      <div class="mw-fonts" id="fonts" role="group" aria-labelledby="lblFont"></div></div>
+  </section>
+
   <div class="mw-stage"><canvas id="stage" width="1040" height="600" role="img" aria-label="Your word, filled with moving texture over a tinted photo"></canvas></div>
 
   <div class="mw-bar" id="playbar">
@@ -176,10 +190,6 @@ main.mw{padding:var(--s5) 0 0}
       <div><div class="mw-seg" role="group" aria-label="Background tone"><button type="button" id="tdark" aria-pressed="false">Darker</button><button type="button" id="tlight" aria-pressed="false">Lighter</button></div>
       <div class="mw-thumbs" id="thumbs" role="group" aria-labelledby="lblBg"></div>
       <p class="mw-hint">Darker and lighter switch off when a photo cannot carry both.</p></div></div>
-    <div class="mw-row"><p class="mw-label" id="lblWord">Word<small>Up to 24 characters</small></p>
-      <div><div class="mw-wordline"><label class="sr-only" for="word">Your word</label><input class="mw-input" type="text" id="word" maxlength="24" value="try me" autocomplete="off" spellcheck="false"><span class="mw-count" id="count">6 / 24</span>
-      <div class="mw-step"><button class="ds-btn ds-btn--secondary ds-btn--sm" id="fprev" type="button" aria-label="Previous typeface">Back</button><output id="fname" aria-live="polite"></output><button class="ds-btn ds-btn--secondary ds-btn--sm" id="fnext" type="button" aria-label="Next typeface">Next</button></div></div>
-      <p class="mw-hint">Long words wrap to a second line. Press the up and down arrow keys in the word box to change typeface.</p></div></div>
   </section>
 
   
@@ -403,6 +413,7 @@ var TEXNAMES={coral:'Coral pour',halftone:'Cyan halftone',bark:'Plane tree bark'
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
 function buildChips(){var box=$('chips');MOODS.forEach(function(m,i){var b=el('button','mw-chip','<i style="background:linear-gradient(90deg,'+m.s[0]+','+m.s[1]+','+m.s[2]+')"></i>'+m.n);b.type='button';b.setAttribute('aria-pressed','false');
   b.onclick=function(){st.mood=i;refreshAll();buildThumbs()};box.appendChild(b)})}
+function buildFonts(){var box=$('fonts');box.innerHTML='';FONTS.forEach(function(f,i){var b=el('button','mw-font',f.n);b.type='button';b.style.font=fcss(f,18);b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Typeface '+f.n);b.onclick=function(){setFont(i)};box.appendChild(b)})}
 function buildThumbs(){
   var box=$('thumbs');box.innerHTML='';var ids=compat(st.mood);
   ids.forEach(function(id){var c=CROPS[id],pair=evalPair(c,st.mood),b=el('button','mw-thumb');b.type='button';b.setAttribute('aria-pressed',id===st.crop?'true':'false');b.setAttribute('aria-label',c.photo+' background');
@@ -422,7 +433,7 @@ function syncUI(){
   Array.prototype.forEach.call($('chips').children,function(b,i){b.setAttribute('aria-pressed',i===st.mood?'true':'false')});
   $('tdark').setAttribute('aria-pressed',String(sd==='light'));$('tlight').setAttribute('aria-pressed',String(sd==='dark'));
   $('tdark').disabled=sd!=='light'&&!toneOk('dark');$('tlight').disabled=sd!=='dark'&&!toneOk('pale');
-  $('fname').textContent=FONTS[st.font].n;$('count').textContent=(st.word||'').length+' / 24';
+  Array.prototype.forEach.call($('fonts').children,function(b,i){b.setAttribute('aria-pressed',i===st.font?'true':'false')});$('count').textContent=(st.word||'').length+' / 24';
   var pool=poolFor(st.mood).slice();if(pool.indexOf(st.under)<0)pool.push(st.under);fillSelect($('selUnder'),pool,st.under);$('selScreen').value=st.screen;
   $('status').textContent=MOODS[st.mood].n+' mood on '+CROPS[st.crop].photo.toLowerCase()+', set in '+FONTS[st.font].n+'.';
   $('stage').setAttribute('aria-label','The word '+(st.word||'')+', filled with moving texture, in the '+MOODS[st.mood].n+' mood');
@@ -517,7 +528,6 @@ $('gif').onclick=function(){
 /* ---------- events ---------- */
 function setPaused(p){st.paused=p;kick()}
 $('word').addEventListener('input',function(){var v=this.value.replace(/[\u0000-\u001f]/g,'').slice(0,24);if(v!==this.value)this.value=v;st.word=v;layoutWord();kick();syncUI()});
-$('fprev').onclick=function(){setFont(st.font-1)};$('fnext').onclick=function(){setFont(st.font+1)};
 document.addEventListener('keydown',function(e){
   var t=e.target,tag=t&&t.tagName;
   if(tag==='INPUT'&&t.type==='text'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();setFont(st.font+(e.key==='ArrowDown'?1:-1));return}
@@ -542,7 +552,7 @@ function boot(){
   if(!st.under||st.under==='coral'&&poolFor(st.mood).indexOf('coral')<0)st.under=pick(poolFor(st.mood));
   if(SCREEN.indexOf(st.screen)<0||!location.hash)st.screen=pick(SCREEN);
   if(!location.hash)st.under=pick(poolFor(st.mood));
-  $('word').value=st.word;buildSettings();buildCredits();
+  $('word').value=st.word;buildFonts();buildSettings();buildCredits();
   refreshAll();buildThumbs();setFont(st.font);window.__ready=true}
 
 })();
