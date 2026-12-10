@@ -173,6 +173,12 @@ main.mw{padding:var(--s5) 0 0}
   .band nav.open a:hover{background:var(--sky-tint)}
 }
 
+.mw-top .mw-row:first-child{grid-template-columns:1fr}
+.mw-input::placeholder{color:#9A958B;opacity:1}
+.mw-input{width:min(100%,420px)}
+.credits[hidden]{display:none}
+.mw-link svg{margin-right:0}
+
 </style>
 <script data-goatcounter="https://elizabethmaki.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -183,6 +189,7 @@ main.mw{padding:var(--s5) 0 0}
     <nav aria-label="Main" id="mainnav">
       <a href="/#rebrand">Work</a>
       <a href="/#ai">AI</a>
+      <a href="/ai-work/" aria-current="page">Play</a>
       <a href="/#about">About</a>
       <a href="https://www.linkedin.com/in/elizabethmaki" target="_blank" rel="noopener">Contact</a>
     </nav>
@@ -190,16 +197,16 @@ main.mw{padding:var(--s5) 0 0}
   </header>
 <main class="mw" id="main"><div class="mw-in">
   <section class="mw-pick mw-top" aria-label="Word and typeface">
-    <div class="mw-row"><p class="mw-label" id="lblWord">Word</p>
-      <div class="mw-wordline"><label class="sr-only" for="word">Your word</label><input class="mw-input" type="text" id="word" maxlength="24" value="try me" autocomplete="off" spellcheck="false"><span class="mw-count" id="count">6 / 24</span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="surp" type="button">Surprise me</button></div></div>
+    <div class="mw-row"><p class="sr-only" id="lblWord">Word</p>
+      <div class="mw-wordline"><label class="sr-only" for="word">Your word</label><input class="mw-input" type="text" id="word" maxlength="24" value="" placeholder="Type a word or short phrase here." autocomplete="off" spellcheck="false"><span class="mw-count" id="count">6 / 24</span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="surp" type="button">Surprise me</button></div></div>
   </section>
 
   <div class="mw-stage"><canvas id="stage" width="1200" height="627" role="img" aria-label="Your word, filled with moving texture over a tinted photo"></canvas></div>
 
   <div class="mw-bar" id="playbar">
     <button class="mw-icon" id="controls" type="button" aria-expanded="false" aria-controls="adv" aria-label="Controls" title="Controls"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-    <button class="mw-link" id="shuf" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Switch fill</button>
-    <button class="mw-link" id="shufbg" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Switch background</button>
+    <button class="mw-link" id="shuf" type="button" aria-label="Switch fill" title="Switch fill"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Fill</button>
+    <button class="mw-link" id="shufbg" type="button" aria-label="Switch background" title="Switch background"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Background</button>
     <button class="ds-btn ds-btn--secondary ds-btn--sm mw-save" id="gif" type="button">Save GIF</button>
     <p class="sr-only" id="status" aria-live="polite"></p>
   </div>
@@ -282,7 +289,7 @@ function fcss(f,px){return f.w+' '+px+'px "'+f.fam+'",'+f.fb}
 /* ---------- state ---------- */
 var CFG={u:{speed:5,zoom:8,chg:4,size:75,con:1.4},s:{speed:5,zoom:8,chg:9,size:75,con:5.5,bri:.6}};
 var DEFCFG=JSON.stringify(CFG);
-var st={tone:'auto',mood:0,crop:0,font:0,under:'coral',screen:'swirl',word:'try me',paused:false,flat:null,side:'light'};
+var st={tone:'auto',mood:0,crop:0,font:0,under:'coral',screen:'swirl',word:'',paused:false,flat:null,side:'light'};
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduce)st.paused=true;
 
@@ -400,7 +407,7 @@ function wordLines(w){w=(w||' ').trim()||' ';if(w.length<=11)return [w];
   if(best>0)return [w.slice(0,best).trim(),w.slice(best+1).trim()];
   var k=Math.ceil(w.length/2);return [w.slice(0,k),w.slice(k)]}
 function layoutWord(){
-  var f=FONTS[st.font],ls=wordLines(st.word),n=ls.length;sctx.font=fcss(f,100);
+  var f=FONTS[st.font],ls=wordLines(st.word||'try me'),n=ls.length;sctx.font=fcss(f,100);
   var mw=1;ls.forEach(function(l){mw=Math.max(mw,sctx.measureText(l).width)});
   var hf=1.5+.95*(n-1),size=Math.min(100*PW*.86/mw,PH*.5,PH*.8/hf,300);
   sctx.font=fcss(f,size);mw=1;ls.forEach(function(l){mw=Math.max(mw,sctx.measureText(l).width)});
@@ -455,7 +462,7 @@ function setFont(i){st.font=(i+FONTS.length)%FONTS.length;var f=FONTS[st.font];
   layoutWord();kick();syncUI()}
 function buildCredits(){var seen={},list=[];CROPS.forEach(function(c){if(!seen[c.photo]){seen[c.photo]=1;list.push(c.photo)}});
   var have=list.filter(function(n){return CREDITS[n]});
-  $('credits').textContent=have.length?'Photo credits: '+have.map(function(n){return CREDITS[n]}).join(', '):'Photo credits to come.'}
+  $('credits').textContent=have.length?'Photo credits: '+have.map(function(n){return CREDITS[n]}).join(', '):'';$('credits-wrap').hidden=!have.length}
 function toneOk(t){var o=st.tone;st.tone=t;var ok=!!evalPair(CROPS[st.crop],st.mood);st.tone=o;return ok}
 function setTone(t){st.tone=t;st.under=pick(poolFor(st.mood));refreshAll();buildThumbs()}
 function fillSelect(sel,keys,cur){sel.innerHTML='';keys.forEach(function(k){var o=el('option','',TEXNAMES[k]||k);o.value=k;sel.appendChild(o)});sel.value=cur}
@@ -588,7 +595,7 @@ var left=CROPS.length;
 CROPS.forEach(function(c){var im=new Image();im.onload=function(){c.img=im;analyse(c);if(--left===0)boot()};im.onerror=function(){if(--left===0)boot()};im.src='crops/c'+(c.id<10?'0':'')+c.id+'.jpg'});
 function buildSettingsLater(){}
 function boot(){
-  st.mood=Math.floor(Math.random()*MOODS.length);st.font=Math.floor(Math.random()*FONTS.length);
+  st.mood=findSlug(MOODS,'n','baby-blues');st.font=findSlug(FONTS,'n','unifrakturcook');
   var want=readHash();
   var ok=compat(st.mood);st.crop=(want!==null&&ok.indexOf(want)>=0)?want:pick(ok);
   if(poolFor(st.mood).indexOf(st.under)<0&&!TEXNAMES[st.under])st.under=pick(poolFor(st.mood));

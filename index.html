@@ -234,17 +234,6 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
 .about{padding-bottom:var(--s5)}
 @media (max-width:900px){.wr-cards{grid-template-columns:1fr}.about .ph,.about .ab{grid-column:1 / -1}.about{row-gap:var(--s3)}}
 
-.fun{position:fixed;z-index:50;right:var(--s3);bottom:var(--s3);max-width:calc(100vw - 2*var(--s3));background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)),url("img/nav-gradient.webp") 68% center/cover no-repeat;border-radius:12px;padding:var(--s2) calc(var(--s2) + 34px) var(--s2) var(--s3);box-shadow:0 8px 24px -10px rgba(20,18,16,.3);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
-.fun.on{opacity:1;transform:none;pointer-events:auto}
-.fun[hidden]{display:none}
-.fun h2{font-family:var(--font-display);font-weight:700;font-size:1.3rem;line-height:1.2;margin:0}
-.fun h2 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;white-space:nowrap}
-.fun h2 a::after{content:"";position:absolute;inset:0;border-radius:12px}
-.fun .x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:2;top:50%;right:8px;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
-.fun .x:hover{background:rgba(255,255,255,.7)}
-.fun a:focus-visible,.fun .x:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.fun{transition:none}}
-@media (max-width:900px){.fun{right:var(--s2);bottom:var(--s2)}}
 
 /* hamburger on phones and small tablets */
 .band{position:relative}
@@ -279,8 +268,6 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
 }
 @media (max-width:900px){.sec{margin-top:var(--s5)}.intro{padding-top:var(--s3)}.contact{margin-top:var(--s4)}}
 .body .more,.more{margin:0}
-.fun h2{font-size:1.3rem;line-height:1.15}
-.fun h2 a{text-decoration:none;white-space:normal;display:block}
 /* phones: heading, role, hero image, then The Brief and Results, then the slides */
 @media (max-width:900px){
   .r3{display:flex;flex-direction:column;gap:var(--s3)}
@@ -303,9 +290,6 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
   .slides-more{display:inline-block;order:6;width:auto;align-self:flex-start;font:inherit;font-size:.875rem;font-weight:350;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--sky-tint-strong);text-decoration-thickness:2px;text-underline-offset:3px}
   .slides-more:hover{background:var(--sky-tint)}
   .slides-more:focus-visible{outline:2px solid var(--sky-text);outline-offset:3px}
-  .fun{left:var(--s2);right:var(--s2);bottom:var(--s1);max-width:none;padding:10px 48px 10px var(--s3);display:flex;align-items:center}
-  .fun h2{font-size:1.1rem;line-height:1.2}
-  .fun h2 a br{display:none}
 }
 </style>
 
@@ -315,6 +299,7 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
     <nav aria-label="Main" id="mainnav">
       <a href="#rebrand">Work</a>
       <a href="#ai">AI</a>
+      <a href="ai-work/">Play</a>
       <a href="#about">About</a>
       <a href="https://www.linkedin.com/in/elizabethmaki" target="_blank" rel="noopener">Contact</a>
     </nav>
@@ -325,7 +310,7 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
     <h1 class="say one">Elizabeth Maki is a brand designer in Seattle who pairs copy and visuals to make unexpected ideas feel inevitable.</h1>
     <p class="say two">I led a company rebrand in-house, built a B2B SaaS product identity from scratch, and built the AI systems my team designs with.</p>
     <div class="cols contact" id="contact">
-      <div class="c1">Find me on <a href="https://www.linkedin.com/in/elizabethmaki" target="_blank" rel="noopener">LinkedIn</a>, <a href="#writing">read my writing</a>, or <a href="#ai">see what I'm doing with AI</a>.</div>
+      <div class="c1">Find me on <a href="https://www.linkedin.com/in/elizabethmaki" target="_blank" rel="noopener">LinkedIn</a>, <a href="#writing">read my writing</a>, <a href="ai-work/">play</a>, or <a href="#ai">see what I'm doing with AI</a>.</div>
     </div>
   </main>
 
@@ -543,17 +528,6 @@ window.addEventListener('resize',function(){document.querySelectorAll('.expand')
 </script>
 
 
-<aside class="fun" id="fun" role="complementary" aria-label="Try Me" hidden>
-  <h2><a href="ai-work/">Try <br>Me <span aria-hidden="true">&raquo;</span></a></h2>
-  <button type="button" class="x" id="funx" aria-label="Close"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-</aside>
-<script>
-(function(){var f=document.getElementById('fun'),k='fun-dismissed';
-try{if(localStorage.getItem(k))return}catch(e){}
-f.hidden=false;setTimeout(function(){f.classList.add('on')},1800);
-document.getElementById('funx').onclick=function(){f.classList.remove('on');setTimeout(function(){f.hidden=true},400);try{localStorage.setItem(k,'1')}catch(e){}};
-})();
-</script>
 <script>
 (function(){var b=document.getElementById('menuBtn'),n=document.getElementById('mainnav');if(!b||!n)return;
 function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Open menu')}
