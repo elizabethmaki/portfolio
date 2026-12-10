@@ -529,13 +529,14 @@ function resetCfg(){var o=JSON.parse(DEFCFG);['u','s'].forEach(function(k){for(v
 /* ---------- legibility guard: random picks are re-rolled until the letters read ---------- */
 var LG={w:300,thr:0,max:12,busy:false};
 function relLum(r,g,b){r/=255;g/=255;b/=255;r=r<=.03928?r/12.92:Math.pow((r+.055)/1.055,2.4);g=g<=.03928?g/12.92:Math.pow((g+.055)/1.055,2.4);b=b<=.03928?b/12.92:Math.pow((b+.055)/1.055,2.4);return .2126*r+.7152*g+.0722*b}
-/* Calibrated on 12 of Elizabeth's pass/fail calls. Letters read when they sit on one side of the background:
-   mix = share of letter pixels lighter than their surroundings or darker (whichever is smaller), must stay low;
-   gap = how far the letters' overall lightness sits from the ring of background around them, must be big enough.
-   score is the smaller of the two margins, so 0 or more passes. */
-var LG_MIX=.18,LG_GAP=.07;
-function okL(r,g,b){r/=255;g/=255;b/=255;r=r<=.04045?r/12.92:Math.pow((r+.055)/1.055,2.4);g=g<=.04045?g/12.92:Math.pow((g+.055)/1.055,2.4);b=b<=.04045?b/12.92:Math.pow((b+.055)/1.055,2.4);
-  return .2104542553*Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b)+.793617785*Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b)-.0040720468*Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b)}
+/* Calibrated on 24 of Elizabeth's pass/fail calls (two rounds). Letters read when they differ from the background
+   around them in colour (OKLab distance, so hue counts as well as lightness) and the background is not busy:
+   cs = share of letter pixels whose colour sits more than LG_DE from the local background ring;
+   busy = lightness spread of that ring. score = cs - busy - LG_K, so 0 or more passes. */
+var LG_DE=.08,LG_K=.743;
+function okLab(r,g,b,o,i){r/=255;g/=255;b/=255;r=r<=.04045?r/12.92:Math.pow((r+.055)/1.055,2.4);g=g<=.04045?g/12.92:Math.pow((g+.055)/1.055,2.4);b=b<=.04045?b/12.92:Math.pow((b+.055)/1.055,2.4);
+  var l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  o[i]=.2104542553*l+.793617785*m-.0040720468*q;o[i+1]=1.9779984951*l-2.428592205*m+.4505937099*q;o[i+2]=.0259040371*l+.7827717662*m-.808675766*q}
 function boxBlur(src,W,H,r){var tmp=new Float32Array(W*H),out=new Float32Array(W*H),x,y,s,k;
   for(y=0;y<H;y++){s=0;for(k=-r;k<=r;k++)s+=src[y*W+Math.min(W-1,Math.max(0,k))];for(x=0;x<W;x++){tmp[y*W+x]=s/(2*r+1);s+=src[y*W+Math.min(W-1,x+r+1)]-src[y*W+Math.max(0,x-r)]}}
   for(x=0;x<W;x++){s=0;for(k=-r;k<=r;k++)s+=tmp[Math.min(H-1,Math.max(0,k))*W+x];for(y=0;y<H;y++){out[y*W+x]=s/(2*r+1);s+=tmp[Math.min(H-1,y+r+1)*W+x]-tmp[Math.max(0,y-r)*W+x]}}
@@ -545,17 +546,19 @@ function legShare(){
   var k=LG.w/PW,W=LG.w,H=Math.round(PH*k),i,n=W*H;
   var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage($('stage'),0,0,W,H);var pd=x.getImageData(0,0,W,H).data;
   var m=document.createElement('canvas');m.width=W;m.height=H;var y=m.getContext('2d',{willReadFrequently:true});y.drawImage(mc,0,0,mc.width,mc.height,box.x*k,box.y*k,box.w*k,box.h*k);var md=y.getImageData(0,0,W,H).data;
-  var L=new Float32Array(n),mk=new Uint8Array(n);for(i=0;i<n;i++){L[i]=okL(pd[i*4],pd[i*4+1],pd[i*4+2]);if(md[i*4+3]>128)mk[i]=1}
-  var inner=new Uint8Array(n),dm=dilate(mk,W,H,1),d5=dilate(mk,W,H,5),ring=new Float32Array(n),rl=new Float32Array(n);
-  for(i=0;i<n;i++){inner[i]=mk[i]&&!(dm[i]&&false)?1:0;if(d5[i]&&!dm[i]){ring[i]=1;rl[i]=L[i]}}
-  var num=boxBlur(rl,W,H,8),den=boxBlur(ring,W,H,8),inL=[],rg=[],pos=0,neg=0;
+  var lab=new Float32Array(n*3),mk=new Uint8Array(n),t=new Float32Array(3);
+  for(i=0;i<n;i++){okLab(pd[i*4],pd[i*4+1],pd[i*4+2],lab,i*3);if(md[i*4+3]>128)mk[i]=1}
+  var dm=dilate(mk,W,H,1),d5=dilate(mk,W,H,5),ring=new Float32Array(n),rl=[new Float32Array(n),new Float32Array(n),new Float32Array(n)],rg=[],j;
+  for(i=0;i<n;i++)if(d5[i]&&!dm[i]){ring[i]=1;for(j=0;j<3;j++)rl[j][i]=lab[i*3+j];rg.push(lab[i*3])}
+  var den=boxBlur(ring,W,H,8),num=[boxBlur(rl[0],W,H,8),boxBlur(rl[1],W,H,8),boxBlur(rl[2],W,H,8)];
   /* erode one pixel so anti-aliased edges do not count */
-  var er=new Uint8Array(n);for(i=0;i<n;i++)er[i]=mk[i];var inv=new Uint8Array(n);for(i=0;i<n;i++)inv[i]=mk[i]?0:1;var ie=dilate(inv,W,H,1);for(i=0;i<n;i++)if(ie[i])er[i]=0;
-  for(i=0;i<n;i++){if(er[i]){var bg=den[i]>1e-4?num[i]/den[i]:.5,d=L[i]-bg;inL.push(L[i]);if(d>.03)pos++;else if(d<-.03)neg++}if(ring[i])rg.push(L[i])}
-  if(!inL.length||!rg.length)return 1;
-  inL.sort(function(a,b){return a-b});rg.sort(function(a,b){return a-b});
-  var mix=Math.min(pos,neg)/inL.length,gap=Math.abs(inL[inL.length>>1]-rg[rg.length>>1]);
-  return Math.min((LG_MIX-mix)/LG_MIX,(gap-LG_GAP)/LG_GAP)}
+  var inv=new Uint8Array(n);for(i=0;i<n;i++)inv[i]=mk[i]?0:1;var ie=dilate(inv,W,H,1),cnt=0,hit=0;
+  for(i=0;i<n;i++){if(mk[i]&&!ie[i]){cnt++;var dn=den[i]>1e-4?den[i]:0,dl,da,db;
+    if(dn){dl=lab[i*3]-num[0][i]/dn;da=lab[i*3+1]-num[1][i]/dn;db=lab[i*3+2]-num[2][i]/dn}else{dl=lab[i*3]-.5;da=lab[i*3+1];db=lab[i*3+2]}
+    if(Math.sqrt(dl*dl+da*da+db*db)>LG_DE)hit++}}
+  if(!cnt||!rg.length)return 1;
+  var mu=0,v=0;for(i=0;i<rg.length;i++)mu+=rg[i];mu/=rg.length;for(i=0;i<rg.length;i++)v+=(rg[i]-mu)*(rg[i]-mu);
+  return hit/cnt-Math.sqrt(v/rg.length)-LG_K}
 /* the textures drift, so look at the letters at a few drift positions and keep the worst */
 function legScore(){
   var ox=[[0,0],[190,110],[-140,260]],sv=[dU.x,dU.y,dS.x,dS.y],worst=1;
