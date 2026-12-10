@@ -372,7 +372,7 @@ function renderBg(crop,mood,fl,w,h,withTex,target){
 
 /* ---------- fill layers: mirrored tiles so drifting never shows a seam ---------- */
 var texImgs={};
-function loadTex(key,cb){if(texImgs[key]){cb(texImgs[key]);return}var im=new Image();im.onload=function(){texImgs[key]=im;cb(im)};im.src='tex/'+key+'.jpg'}
+function loadTex(key,cb){if(texImgs[key]){cb(texImgs[key]);return}var im=new Image();im.crossOrigin='anonymous';im.onload=function(){texImgs[key]=im;cb(im)};im.src='tex/'+key+'.jpg'}
 function mirrorTile(src){var w=src.width,h=src.height,c=document.createElement('canvas');c.width=w*2;c.height=h*2;var x=c.getContext('2d');
   x.drawImage(src,0,0);x.save();x.translate(w*2,0);x.scale(-1,1);x.drawImage(src,0,0);x.restore();
   x.save();x.translate(0,h*2);x.scale(1,-1);x.drawImage(src,0,0);x.restore();
@@ -651,15 +651,16 @@ $('copycode').onclick=function(){
   var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
   fetch(location.pathname).then(function(r){return r.text()},function(){return document.documentElement.outerHTML}).then(function(src){
     var head='You are helping me build on a small web toy called Masked word, from elizabethmaki.com/ai-work/. You type a word and the letters fill with drifting texture over a tinted photo. It is one self-contained HTML file with plain JavaScript and canvas, no build step. Please read the code below, tell me briefly how it works, then help me change or extend it.\n\n'
-      +'Notes: image assets (crops/ and tex/) and the site stylesheet links are relative to '+base+' so keep those URLs absolute when you run it elsewhere. Images drawn to canvas need crossOrigin="anonymous". The current look is saved in the page address after the #, which was: '+location.href+'\n\n'
+      +'Notes: I added a <base href="'+base+'"> tag so the photo crops (crops/) and textures (tex/) load from my site, and they are loaded with crossOrigin="anonymous" so canvas can read them. Keep that if you host the file somewhere else, or copy those folders next to it. The current look is saved in the page address after the #, which was: '+location.href+'\n\n'
       +'My change request: \n\n--- CODE (index.html) ---\n';
+    src=src.replace(/<head>/,'<head>\n<base href="'+base+'">');
     return copyText(head+src)}).then(function(){done(true)},function(){done(false)})};
 
 
 /* ---------- boot ---------- */
 buildSettingsLater();
 var left=CROPS.length;
-CROPS.forEach(function(c){var im=new Image();im.onload=function(){c.img=im;analyse(c);if(--left===0)boot()};im.onerror=function(){if(--left===0)boot()};im.src='crops/c'+(c.id<10?'0':'')+c.id+'.jpg'});
+CROPS.forEach(function(c){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){c.img=im;analyse(c);if(--left===0)boot()};im.onerror=function(){if(--left===0)boot()};im.src='crops/c'+(c.id<10?'0':'')+c.id+'.jpg'});
 function buildSettingsLater(){}
 function boot(){
   st.mood=findSlug(MOODS,'n','baby-blues');st.font=findSlug(FONTS,'n','unifrakturcook');
