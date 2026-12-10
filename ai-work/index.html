@@ -471,22 +471,35 @@ function syncUI(){
 
 /* ---------- shareable state: every choice lives in the address ---------- */
 function cfgStr(){return [CFG.u.speed,CFG.u.zoom,CFG.u.chg,CFG.u.size,CFG.u.con,CFG.s.speed,CFG.s.zoom,CFG.s.chg,CFG.s.size,CFG.s.con,CFG.s.bri].join(',')}
+function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function findSlug(list,key,v){for(var i=0;i<list.length;i++)if(slug(list[i][key])===v)return i;return -1}
+function encWord(w){return encodeURIComponent(w).replace(/%20/g,'+')}
 function writeHash(){
-  var parts=['m.'+st.mood,'b.'+st.crop,'t.'+({auto:'a',dark:'d',pale:'l'}[st.tone]),'f.'+st.font,'w.'+encodeURIComponent(st.word||'').replace(/~/g,'%7E'),'u.'+st.under,'s.'+st.screen];
-  var c=cfgStr();if(c!==defCfgStr)parts.push('x.'+c);
-  try{history.replaceState(null,'','#'+parts.join('~'))}catch(e){}}
+  var parts=['word='+encWord(st.word||''),'mood='+slug(MOODS[st.mood].n),'font='+slug(FONTS[st.font].n),'photo='+st.crop,'fill='+st.under+','+st.screen];
+  var c=cfgStr();if(c!==defCfgStr)parts.push('x='+c);
+  try{history.replaceState(null,'','#'+parts.join('&'))}catch(e){}}
 var defCfgStr=cfgStr();
 function readHash(){
-  var o={};String(location.hash||'').replace(/^#/,'').split('~').forEach(function(p){var i=p.indexOf('.');if(i>0)o[p.slice(0,i)]=p.slice(i+1)});
+  var h=String(location.hash||'').replace(/^#/,''),o={},b=null;
+  if(h.indexOf('=')>=0){
+    h.split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)o[p.slice(0,i)]=p.slice(i+1)});
+    var m=findSlug(MOODS,'n',o.mood),f=findSlug(FONTS,'n',o.font),pn=parseInt(o.photo,10);
+    if(m>=0)st.mood=m;if(f>=0)st.font=f;if(!isNaN(pn)&&pn>=0&&pn<CROPS.length)b=pn;
+    if(o.word!==undefined){try{st.word=decodeURIComponent(o.word.replace(/\+/g,' ')).replace(/[\u0000-\u001f]/g,'').slice(0,24)}catch(e){}}
+    if(o.fill){var fp=o.fill.split(',');if(ALLU.indexOf(fp[0])>=0)st.under=fp[0];if(fp[1]&&SCREEN.indexOf(fp[1])>=0)st.screen=fp[1]}
+    if(o.x)applyCfg(o.x);
+    return b}
+  /* older links: #m.5~b.4~t.a~f.0~w.try%20me~u.ice~s.pour */
+  h.split('~').forEach(function(p){var i=p.indexOf('.');if(i>0)o[p.slice(0,i)]=p.slice(i+1)});
   var n=function(v,max){v=parseInt(v,10);return isNaN(v)||v<0||v>=max?null:v};
-  var m=n(o.m,MOODS.length),f=n(o.f,FONTS.length),b=n(o.b,CROPS.length);
-  if(m!==null)st.mood=m;if(f!==null)st.font=f;
-  if(o.t)st.tone={a:'auto',d:'dark',l:'pale'}[o.t]||'auto';
+  var m2=n(o.m,MOODS.length),f2=n(o.f,FONTS.length);b=n(o.b,CROPS.length);
+  if(m2!==null)st.mood=m2;if(f2!==null)st.font=f2;
   if(o.w!==undefined){try{st.word=decodeURIComponent(o.w).replace(/[\u0000-\u001f]/g,'').slice(0,24)}catch(e){}}
   if(o.s&&SCREEN.indexOf(o.s)>=0)st.screen=o.s;
   if(o.u&&ALLU.indexOf(o.u)>=0)st.under=o.u;
-  if(o.x){var v=o.x.split(',').map(parseFloat);if(v.length===11&&v.every(function(q){return isFinite(q)})){var U=['speed','zoom','chg','size','con'],S=['speed','zoom','chg','size','con','bri'];U.forEach(function(k,i){CFG.u[k]=v[i]});S.forEach(function(k,i){CFG.s[k]=v[5+i]})}}
+  if(o.x)applyCfg(o.x);
   return b}
+function applyCfg(x){var v=x.split(',').map(parseFloat);if(v.length===11&&v.every(function(q){return isFinite(q)})){var U=['speed','zoom','chg','size','con'],S=['speed','zoom','chg','size','con','bri'];U.forEach(function(k,i){CFG.u[k]=v[i]});S.forEach(function(k,i){CFG.s[k]=v[5+i]})}}
 
 /* ---------- advanced controls ---------- */
 function buildSettings(){
