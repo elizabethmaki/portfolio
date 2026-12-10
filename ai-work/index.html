@@ -154,6 +154,8 @@ main.mw{padding:var(--s5) 0 0}
 .mw-icon[aria-expanded="true"]{background:var(--sky-tint);border-color:var(--sky-tint-strong)}
 .mw-icon:focus-visible{outline:2px solid var(--sky-text);outline-offset:3px}
 .mw-save{margin-left:auto}
+.mw-wordline{max-width:800px}
+.mw-wordline .mw-input{flex:1 1 200px;width:auto;min-width:0;max-width:360px}
 .mw-wordline{gap:var(--s2) var(--s3)}
 .mw-label small{display:none}
 .mw-bar{max-width:800px}
@@ -198,7 +200,7 @@ main.mw{padding:var(--s5) 0 0}
 <main class="mw" id="main"><div class="mw-in">
   <section class="mw-pick mw-top" aria-label="Word and typeface">
     <div class="mw-row"><p class="sr-only" id="lblWord">Word</p>
-      <div class="mw-wordline"><label class="sr-only" for="word">Your word</label><input class="mw-input" type="text" id="word" maxlength="24" value="" placeholder="Type a word or short phrase here." autocomplete="off" spellcheck="false"><span class="mw-count" id="count">6 / 24</span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="surp" type="button">Surprise me</button></div></div>
+      <div class="mw-wordline"><label class="sr-only" for="word">Your word</label><input class="mw-input" type="text" id="word" maxlength="24" value="" placeholder="Type a word or short phrase here." autocomplete="off" spellcheck="false"><span class="mw-count" id="count">6 / 24</span><button class="ds-btn ds-btn--secondary ds-btn--sm" id="surp" type="button">Surprise me</button><button class="ds-btn ds-btn--secondary ds-btn--sm mw-save" id="copycode" type="button">Copy code</button><button class="ds-btn ds-btn--secondary ds-btn--sm" id="gif" type="button">Save GIF</button></div></div>
   </section>
 
   <div class="mw-stage"><canvas id="stage" width="1200" height="627" role="img" aria-label="Your word, filled with moving texture over a tinted photo"></canvas></div>
@@ -210,8 +212,6 @@ main.mw{padding:var(--s5) 0 0}
     <button class="mw-link" id="shufmood" type="button" aria-label="Switch mood" title="Switch mood"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Mood</button>
     <button class="mw-link" id="shuftone" type="button" aria-label="Switch light or dark" title="Switch light or dark"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Light / Dark</button>
     <button class="mw-link" id="shuffont" type="button" aria-label="Switch typeface" title="Switch typeface"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Typeface</button>
-    <button class="ds-btn ds-btn--secondary ds-btn--sm mw-save" id="copycode" type="button">Copy code</button>
-    <button class="ds-btn ds-btn--secondary ds-btn--sm" id="gif" type="button">Save GIF</button>
     <p class="sr-only" id="status" aria-live="polite"></p>
   </div>
 
