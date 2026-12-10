@@ -162,6 +162,17 @@ main.mw{padding:var(--s5) 0 0}
 .mw-link{display:inline-flex;align-items:center;gap:8px}
 .mw-link svg{flex:none}
 
+.band{position:relative}
+.menu{display:none;all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:36px;border-radius:8px;place-items:center;color:var(--ink);background:rgba(246,243,236,.92)}
+.menu:focus-visible{outline:2px solid var(--sky-text);outline-offset:2px}
+@media (max-width:900px){
+  .menu{display:grid}
+  .band nav{display:none}
+  .band nav.open{display:flex;flex-direction:column;gap:2px;position:absolute;z-index:60;right:0;top:calc(100% + 6px);min-width:200px;padding:6px;background:#fff;border:1px solid var(--surface-border);border-radius:12px;box-shadow:0 8px 28px rgba(20,18,16,.12)}
+  .band nav.open a{font-size:1rem;padding:12px 14px;border-radius:8px}
+  .band nav.open a:hover{background:var(--sky-tint)}
+}
+
 </style>
 <script data-goatcounter="https://elizabethmaki.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -169,12 +180,13 @@ main.mw{padding:var(--s5) 0 0}
 <a class="skip" href="#main">Skip to content</a>
 <header class="band gut">
     <a class="name" href="/">Elizabeth Maki</a>
-    <nav aria-label="Main">
+    <nav aria-label="Main" id="mainnav">
       <a href="/#rebrand">Work</a>
-      <a href="/#ai">AI work</a>
+      <a href="/#ai">AI</a>
       <a href="/#about">About</a>
       <a href="https://www.linkedin.com/in/elizabethmaki" target="_blank" rel="noopener">Contact</a>
     </nav>
+    <button class="menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="mainnav" aria-label="Open menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 <main class="mw" id="main"><div class="mw-in">
   <section class="mw-pick mw-top" aria-label="Word and typeface">
@@ -252,7 +264,7 @@ var PL=[[['halftone','pastel'],['ink','ice','pour','cloth']],[['reeded','flareB'
 var ALLU=['bark','cloth','concrete','coral','flareB','halftone','ice','pastel','reeded','sand','smoke','stone'];
 function poolFor(mood){return ALLU}
 function poolForOld(mood){return PL[mood][interiorSide(MOODS[mood])==='light'?0:1]}
-var UNDER=['coral'],SCREEN=['rain','swirl','paint','reeded','ice','pour'];
+var UNDER=['coral'],SCREEN=['rain','swirl','paint','reeded','ice','pour','stone','concrete','sand','smoke','bark','cloth','halftone'];
 var FONTS=[
  {n:'Alfa Slab One',fam:'Alfa Slab One',w:400,fb:'serif'},
  {n:'Bungee',fam:'Bungee',w:400,fb:'Impact,sans-serif'},
@@ -429,6 +441,7 @@ function compat(mood){return CROPS.filter(function(c){return c.img&&evalPair(c,m
 
 /* ---------- UI ---------- */
 var TEXNAMES={coral:'Coral pour',halftone:'Cyan halftone',bark:'Plane tree bark',cloth:'Green cloth',sand:'Sandstone',smoke:'Spray smoke',ink:'Ink wash',flareA:'Film flare, warm',flareB:'Film flare, pale',pastel:'Pastel grain',reeded:'Reeded amber glass',ice:'Ice',pour:'Pour',concrete:'Concrete',paint:'Paint',stone:'Stone',rain:'Rain',swirl:'Swirl'};
+var SCRNAMES={cloth:'Cloth',halftone:'Halftone'};
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
 function buildChips(){var box=$('chips');MOODS.forEach(function(m,i){var b=el('button','mw-chip','<i style="background:linear-gradient(90deg,'+m.s[0]+','+m.s[1]+','+m.s[2]+')"></i>'+m.n);b.type='button';b.setAttribute('aria-pressed','false');
   b.onclick=function(){st.mood=i;refreshAll();buildThumbs()};box.appendChild(b)})}
@@ -482,7 +495,7 @@ function buildSettings(){
   var box=$('sets');box.innerHTML='';
   defs.forEach(function(g){var d=el('div','','<h3>'+g[1]+'</h3>');
     if(g[0]==='u')d.insertAdjacentHTML('beforeend','<label class="mw-sel">Texture<select id="selUnder"></select></label>');
-    else d.insertAdjacentHTML('beforeend','<label class="mw-sel">Texture<select id="selScreen">'+SCREEN.map(function(k){return '<option value="'+k+'">'+TEXNAMES[k]+'</option>'}).join('')+'</select></label>');
+    else d.insertAdjacentHTML('beforeend','<label class="mw-sel">Texture<select id="selScreen">'+SCREEN.map(function(k){return '<option value="'+k+'">'+(SCRNAMES[k]||TEXNAMES[k])+'</option>'}).join('')+'</select></label>');
     g[2].forEach(function(p){var id='set-'+g[0]+'-'+p[0],row=el('div','srow','<label for="'+id+'">'+p[1]+'</label><input type="range" id="'+id+'" min="'+p[2]+'" max="'+p[3]+'" step="'+p[4]+'" value="'+CFG[g[0]][p[0]]+'"><output></output>');
       d.appendChild(row);
       var inp=row.querySelector('input'),out=row.querySelector('output');
@@ -574,6 +587,14 @@ function boot(){
 
 })();
 </script>
-
+<script>
+(function(){var b=document.getElementById('menuBtn'),n=document.getElementById('mainnav');if(!b||!n)return;
+function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Open menu')}
+b.addEventListener('click',function(e){e.stopPropagation();set(!n.classList.contains('open'))});
+n.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('click',function(e){if(!n.contains(e.target))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}});
+window.addEventListener('resize',function(){if(innerWidth>900)set(false)})})();
+</script>
 </body>
 </html>
