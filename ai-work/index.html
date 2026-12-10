@@ -345,7 +345,7 @@ function renderBg(crop,mood,fl,w,h,withTex,target){
   var t2=w===PW?tmp:document.createElement('canvas'),c2=w===PW?tctx:null;
   if(!c2){t2.width=w;t2.height=h;c2=t2.getContext('2d',{willReadFrequently:true})}
   var iw=crop.img.width,ih=crop.img.height,sc=Math.max(w/iw,h/ih),sw=w/sc,sh=h/sc;c2.drawImage(crop.img,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);var d=c2.getImageData(0,0,w,h),p=d.data,n=w*h,m=MOODS[mood],L=rampLUT(bgStops(m,interiorSide(m))),LW=rampLUT(wideStops(m,interiorSide(m))),f=flatFn(fl),tf=withTex?buildTex(crop.tex):null;
-  for(var i=0;i<n;i++){var v=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;var u=(v-crop.lo)/(crop.hi-crop.lo);u=u<0?0:u>1?1:u;var px=(i%w)/w,py=((i/w)|0)/h,dx=Math.max(.04-px,0,px-.96),dy=Math.max(.3-py,0,py-.7),dd=Math.sqrt(dx*dx+dy*dy)/.3;dd=dd>1?1:dd;var wg=1-dd*dd*(3-2*dd);
+  for(var i=0;i<n;i++){var v=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;var u=(v-crop.lo)/(crop.hi-crop.lo);u=u<0?0:u>1?1:u;var px=(i%w)/w,py=((i/w)|0)/h,dx=Math.max(.04-px,0,px-.96),dy=Math.max(.3-py,0,py-.7),dd=Math.sqrt(dx*dx+dy*dy)/.3;dd=dd>1?1:dd;var wg=0;
     var k0=(u*255+.5|0)*3;u=f(u);var k=(u*255+.5|0)*3;
     var tv=tf?tf[i]:0,r=L[k]*wg+LW[k0]*(1-wg)+tv,g=L[k+1]*wg+LW[k0+1]*(1-wg)+tv,b=L[k+2]*wg+LW[k0+2]*(1-wg)+tv;
     p[i*4]=r<0?0:r>255?255:r;p[i*4+1]=g<0?0:g>255?255:g;p[i*4+2]=b<0?0:b>255?255:b}
