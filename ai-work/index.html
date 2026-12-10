@@ -210,7 +210,8 @@ main.mw{padding:var(--s5) 0 0}
     <button class="mw-link" id="shufmood" type="button" aria-label="Switch mood" title="Switch mood"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Mood</button>
     <button class="mw-link" id="shuftone" type="button" aria-label="Switch light or dark" title="Switch light or dark"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Light / Dark</button>
     <button class="mw-link" id="shuffont" type="button" aria-label="Switch typeface" title="Switch typeface"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Typeface</button>
-    <button class="ds-btn ds-btn--secondary ds-btn--sm mw-save" id="gif" type="button">Save GIF</button>
+    <button class="ds-btn ds-btn--secondary ds-btn--sm mw-save" id="copycode" type="button">Copy code</button>
+    <button class="ds-btn ds-btn--secondary ds-btn--sm" id="gif" type="button">Save GIF</button>
     <p class="sr-only" id="status" aria-live="polite"></p>
   </div>
 
@@ -640,6 +641,20 @@ $('shuffont').onclick=function(){setFont(st.font+1)};
 $('surp').onclick=function(){lgGuard('surprise',function(){buildThumbs();setFont(st.font)})};
 $('controls').onclick=function(){var open=$('adv').hidden;$('adv').hidden=!open;this.setAttribute('aria-expanded',String(open));if(open)$('adv').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
 $('reset').onclick=resetCfg;
+/* ---------- copy code: the whole page plus a short brief, ready to paste into an AI ---------- */
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+  return new Promise(function(res,rej){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')?res():rej()}catch(e){rej(e)}document.body.removeChild(a)})}
+$('copycode').onclick=function(){
+  var b=this,lab=b.textContent;
+  function done(ok){b.textContent=ok?'Copied':'Copy failed';$('status').textContent=ok?'Code copied to the clipboard.':'Copying failed. Try again.';setTimeout(function(){b.textContent=lab},2000)}
+  var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
+  fetch(location.pathname).then(function(r){return r.text()},function(){return document.documentElement.outerHTML}).then(function(src){
+    var head='You are helping me build on a small web toy called Masked word, from elizabethmaki.com/ai-work/. You type a word and the letters fill with drifting texture over a tinted photo. It is one self-contained HTML file with plain JavaScript and canvas, no build step. Please read the code below, tell me briefly how it works, then help me change or extend it.\n\n'
+      +'Notes: image assets (crops/ and tex/) and the site stylesheet links are relative to '+base+' so keep those URLs absolute when you run it elsewhere. Images drawn to canvas need crossOrigin="anonymous". The current look is saved in the page address after the #, which was: '+location.href+'\n\n'
+      +'My change request: \n\n--- CODE (index.html) ---\n';
+    return copyText(head+src)}).then(function(){done(true)},function(){done(false)})};
+
 
 /* ---------- boot ---------- */
 buildSettingsLater();
