@@ -281,6 +281,18 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
 .body .more,.more{margin:0}
 .fun h2{font-size:1.3rem;line-height:1.15}
 .fun h2 a{text-decoration:none;white-space:normal;display:block}
+/* phones: heading, role, hero image, then The Brief and Results, then the slides */
+@media (max-width:900px){
+  .r3{display:flex;flex-direction:column;gap:var(--s3)}
+  .r3>*{width:100%;min-width:0}
+  .r3-info{display:contents}
+  .r3-h{order:1}
+  .role{order:2;margin:calc(-1*var(--s2)) 0 0}
+  .r3-key{order:3;margin:0}
+  .r3-info>.blk{order:4}
+  .r3-info>.xclose{order:5}
+  .r3-slides{order:6}
+}
 </style>
 
 <div class="page nw" id="pg">
