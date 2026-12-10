@@ -526,6 +526,44 @@ function buildSettings(){
   $('selScreen').onchange=function(){st.screen=this.value;buildScreen(function(){kick()});syncUI()}}
 function resetCfg(){var o=JSON.parse(DEFCFG);['u','s'].forEach(function(k){for(var q in o[k])CFG[k][q]=o[k][q]});buildSettings();syncUI();buildUnder(function(){buildScreen(function(){kick()})})}
 
+/* ---------- legibility guard: random picks are re-rolled until the letters read ---------- */
+var LG={w:300,ratio:1.7,thr:.6,max:12,busy:false};
+function relLum(r,g,b){r/=255;g/=255;b/=255;r=r<=.03928?r/12.92:Math.pow((r+.055)/1.055,2.4);g=g<=.03928?g/12.92:Math.pow((g+.055)/1.055,2.4);b=b<=.03928?b/12.92:Math.pow((b+.055)/1.055,2.4);return .2126*r+.7152*g+.0722*b}
+/* share of letter pixels that clear the contrast ratio against the background around them */
+function legShare(){
+  var k=LG.w/PW,W=LG.w,H=Math.round(PH*k),cell=10,gw=Math.ceil(W/cell),gh=Math.ceil(H/cell),i,j;
+  var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage($('stage'),0,0,W,H);var pd=x.getImageData(0,0,W,H).data;
+  var m=document.createElement('canvas');m.width=W;m.height=H;var y=m.getContext('2d',{willReadFrequently:true});y.drawImage(mc,0,0,mc.width,mc.height,box.x*k,box.y*k,box.w*k,box.h*k);var md=y.getImageData(0,0,W,H).data;
+  var sum=new Float32Array(gw*gh),cnt=new Uint16Array(gw*gh),L=new Float32Array(W*H),isL=new Uint8Array(W*H),gs=0,gc=0;
+  for(j=0;j<H;j++)for(i=0;i<W;i++){var p=j*W+i,l=relLum(pd[p*4],pd[p*4+1],pd[p*4+2]);L[p]=l;if(md[p*4+3]>200)isL[p]=1;else if(md[p*4+3]<20){var g=((j/cell)|0)*gw+((i/cell)|0);sum[g]+=l;cnt[g]++;gs+=l;gc++}}
+  var avg=gc?gs/gc:.5,ok=0,n=0;
+  for(j=0;j<H;j++)for(i=0;i<W;i++){var p2=j*W+i;if(!isL[p2])continue;
+    var cx=(i/cell)|0,cy=(j/cell)|0,s=0,q=0;
+    for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var gx=cx+dx,gy=cy+dy;if(gx<0||gy<0||gx>=gw||gy>=gh)continue;s+=sum[gy*gw+gx];q+=cnt[gy*gw+gx]}
+    var bgL=q?s/q:avg,a=L[p2],hi=Math.max(a,bgL),lo=Math.min(a,bgL);n++;if((hi+.05)/(lo+.05)>=LG.ratio)ok++}
+  return n?ok/n:1}
+/* the textures drift, so look at the letters at a few drift positions and keep the worst */
+function legScore(){
+  var ox=[[0,0],[190,110],[-140,260]],sv=[dU.x,dU.y,dS.x,dS.y],worst=1;
+  ox.forEach(function(o){dU.x=sv[0]+o[0];dU.y=sv[1]+o[1];dS.x=sv[2]-o[1];dS.y=sv[3]+o[0];draw(0);var s=legShare();if(s<worst)worst=s});
+  dU.x=sv[0];dU.y=sv[1];dS.x=sv[2];dS.y=sv[3];draw(0);return worst}
+function lgRand(kind){
+  if(kind==='surprise'){st.mood=Math.floor(Math.random()*MOODS.length);st.font=Math.floor(Math.random()*FONTS.length)}
+  if(kind==='surprise'||kind==='init'||kind==='bg'){var ids=compat(st.mood).filter(function(q){return q!==st.crop});st.crop=pick(ids.length?ids:compat(st.mood))}
+  if(kind==='surprise'||kind==='init'||kind==='fill'){st.under=pick(poolFor(st.mood));st.screen=pick(SCREEN)}}
+function lgApply(done){dU=mkDrift(CFG.u);dS=mkDrift(CFG.s);applyBg();buildUnder(function(){buildScreen(function(){layoutWord();draw(0);done&&done()})})}
+function lgSnap(){return {mood:st.mood,font:st.font,crop:st.crop,under:st.under,screen:st.screen}}
+function lgSet(s){st.mood=s.mood;st.font=s.font;st.crop=s.crop;st.under=s.under;st.screen=s.screen}
+function lgPlain(kind,done){lgRand(kind);var fp=document.fonts&&document.fonts.load?document.fonts.load(fcss(FONTS[st.font],100)):Promise.resolve();fp.then(function(){lgApply(function(){done&&done(legScore())})},function(){lgApply(function(){done&&done(legScore())})})}
+function lgGuard(kind,done){
+  if(LG.busy)return;LG.busy=true;var tries=0,best=null,stg=$('stage');stg.style.opacity='.55';
+  function finish(){stg.style.opacity='';LG.busy=false;kick();syncUI();done&&done(best?best.s:null,tries)}
+  (function attempt(){tries++;
+    lgPlain(kind,function(s){var snap=lgSnap();if(!best||s>best.s)best={s:s,snap:snap};
+      if(s>=LG.thr||tries>=LG.max){if(best.snap.mood===snap.mood&&best.snap.crop===snap.crop&&best.snap.under===snap.under&&best.snap.screen===snap.screen&&best.snap.font===snap.font){finish()}else{lgSet(best.snap);lgApply(finish)}}
+      else attempt()})})()}
+window.__lg={LG:LG,plain:lgPlain,guard:lgGuard,score:legScore,snap:lgSnap};
+
 /* ---------- GIF export ---------- */
 function palette(frames,w,h){
   var hist=new Uint32Array(32768),i,p,d;
@@ -583,9 +621,9 @@ document.addEventListener('keydown',function(e){
   if(tag==='INPUT'&&t.type==='text'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();setFont(st.font+(e.key==='ArrowDown'?1:-1));return}
   if(e.key===' '&&tag!=='INPUT'&&tag!=='BUTTON'&&tag!=='SELECT'&&tag!=='TEXTAREA'){e.preventDefault();setPaused(!st.paused)}
   if(e.key==='Escape'&&!$('adv').hidden){$('adv').hidden=true;$('controls').setAttribute('aria-expanded','false');$('controls').focus()}});
-$('shuf').onclick=function(){st.under=pick(poolFor(st.mood));st.screen=pick(SCREEN);dU=mkDrift(CFG.u);dS=mkDrift(CFG.s);buildUnder(function(){buildScreen(function(){layoutWord();kick();syncUI()})})};
-$('shufbg').onclick=function(){var ids=compat(st.mood).filter(function(i){return i!==st.crop});st.crop=pick(ids.length?ids:compat(st.mood));applyBg();layoutWord();kick();syncUI()};
-$('surp').onclick=function(){st.mood=Math.floor(Math.random()*MOODS.length);st.crop=pick(compat(st.mood));st.under=pick(poolFor(st.mood));st.screen=pick(SCREEN);dU=mkDrift(CFG.u);dS=mkDrift(CFG.s);st.font=Math.floor(Math.random()*FONTS.length);refreshAll();buildThumbs();setFont(st.font)};
+$('shuf').onclick=function(){lgGuard('fill')};
+$('shufbg').onclick=function(){lgGuard('bg')};
+$('surp').onclick=function(){lgGuard('surprise',function(){buildThumbs();setFont(st.font)})};
 $('controls').onclick=function(){var open=$('adv').hidden;$('adv').hidden=!open;this.setAttribute('aria-expanded',String(open));if(open)$('adv').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
 $('reset').onclick=resetCfg;
 
@@ -603,7 +641,7 @@ function boot(){
   if(SCREEN.indexOf(st.screen)<0||!location.hash)st.screen=pick(SCREEN);
   if(!location.hash)st.under=pick(poolFor(st.mood));
   $('word').value=st.word;buildFonts();buildSettings();buildCredits();
-  refreshAll();buildThumbs();setFont(st.font);window.__ready=true}
+  refreshAll();buildThumbs();setFont(st.font);window.__ready=true;if(!location.hash)lgGuard('init')}
 
 })();
 </script>
