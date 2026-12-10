@@ -207,6 +207,9 @@ main.mw{padding:var(--s5) 0 0}
     <button class="mw-icon" id="controls" type="button" aria-expanded="false" aria-controls="adv" aria-label="Controls" title="Controls"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     <button class="mw-link" id="shuf" type="button" aria-label="Switch fill" title="Switch fill"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Fill</button>
     <button class="mw-link" id="shufbg" type="button" aria-label="Switch background" title="Switch background"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Background</button>
+    <button class="mw-link" id="shufmood" type="button" aria-label="Switch mood" title="Switch mood"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Mood</button>
+    <button class="mw-link" id="shuftone" type="button" aria-label="Switch light or dark" title="Switch light or dark"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Light / Dark</button>
+    <button class="mw-link" id="shuffont" type="button" aria-label="Switch typeface" title="Switch typeface"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Typeface</button>
     <button class="ds-btn ds-btn--secondary ds-btn--sm mw-save" id="gif" type="button">Save GIF</button>
     <p class="sr-only" id="status" aria-live="polite"></p>
   </div>
@@ -217,11 +220,6 @@ main.mw{padding:var(--s5) 0 0}
     <div class="mw-adv-foot"><button class="ds-btn ds-btn--secondary ds-btn--sm" id="reset" type="button">Reset to defaults</button></div>
   </section>
 
-  <section class="mw-pick" aria-label="Choices">
-    <div class="mw-row"><p class="mw-label" id="lblMood">Mood</p><div class="mw-chips" id="chips" role="group" aria-labelledby="lblMood"></div></div>
-    <div class="mw-row"><p class="mw-label" id="lblFont">Typeface</p>
-      <div class="mw-fonts" id="fonts" role="group" aria-labelledby="lblFont"></div></div>
-  </section>
 
   
 
@@ -450,9 +448,6 @@ function compat(mood){return CROPS.filter(function(c){return c.img&&evalPair(c,m
 var TEXNAMES={coral:'Coral pour',halftone:'Cyan halftone',bark:'Plane tree bark',cloth:'Green cloth',sand:'Sandstone',smoke:'Spray smoke',ink:'Ink wash',flareA:'Film flare, warm',flareB:'Film flare, pale',pastel:'Pastel grain',reeded:'Reeded amber glass',ice:'Ice',pour:'Pour',concrete:'Concrete',paint:'Paint',stone:'Stone',rain:'Rain',swirl:'Swirl'};
 var SCRNAMES={cloth:'Cloth',halftone:'Halftone'};
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
-function buildChips(){var box=$('chips');MOODS.forEach(function(m,i){var b=el('button','mw-chip','<i style="background:linear-gradient(90deg,'+m.s[0]+','+m.s[1]+','+m.s[2]+')"></i>'+m.n);b.type='button';b.setAttribute('aria-pressed','false');
-  b.onclick=function(){st.mood=i;refreshAll();buildThumbs()};box.appendChild(b)})}
-function buildFonts(){var box=$('fonts');box.innerHTML='';FONTS.forEach(function(f,i){var b=el('button','mw-font',f.n);b.type='button';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Typeface '+f.n);b.onclick=function(){setFont(i)};box.appendChild(b)})}
 function buildThumbs(){
   var box=$('thumbs');if(!box)return;box.innerHTML='';var ids=compat(st.mood);
   ids.forEach(function(id){var c=CROPS[id],pair=evalPair(c,st.mood),b=el('button','mw-thumb');b.type='button';b.setAttribute('aria-pressed',id===st.crop?'true':'false');b.setAttribute('aria-label',c.photo+' background');
@@ -469,8 +464,7 @@ function fillSelect(sel,keys,cur){sel.innerHTML='';keys.forEach(function(k){var 
 var hashTimer=0;
 function syncUI(){
   var sd=interiorSide(MOODS[st.mood]);
-  Array.prototype.forEach.call($('chips').children,function(b,i){b.setAttribute('aria-pressed',i===st.mood?'true':'false')});
-  Array.prototype.forEach.call($('fonts').children,function(b,i){b.setAttribute('aria-pressed',i===st.font?'true':'false')});$('count').textContent=(st.word||'').length+' / 24';
+  $('count').textContent=(st.word||'').length+' / 24';
   var pool=poolFor(st.mood).slice();if(pool.indexOf(st.under)<0)pool.push(st.under);fillSelect($('selUnder'),pool,st.under);$('selScreen').value=st.screen;
   $('status').textContent=MOODS[st.mood].n+' mood on '+CROPS[st.crop].photo.toLowerCase()+', set in '+FONTS[st.font].n+'.';
   $('stage').setAttribute('aria-label','The word '+(st.word||'')+', filled with moving texture, in the '+MOODS[st.mood].n+' mood');
@@ -482,7 +476,7 @@ function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').repla
 function findSlug(list,key,v){for(var i=0;i<list.length;i++)if(slug(list[i][key])===v)return i;return -1}
 function encWord(w){return encodeURIComponent(w).replace(/%20/g,'+')}
 function writeHash(){
-  var parts=['word='+encWord(st.word||''),'mood='+slug(MOODS[st.mood].n),'font='+slug(FONTS[st.font].n),'photo='+st.crop,'fill='+st.under+','+st.screen];
+  var parts=['word='+encWord(st.word||''),'mood='+slug(MOODS[st.mood].n),'font='+slug(FONTS[st.font].n),'photo='+st.crop,'fill='+st.under+','+st.screen];if(st.tone!=='auto')parts.push('tone='+st.tone);
   var c=cfgStr();if(c!==defCfgStr)parts.push('x='+c);
   try{history.replaceState(null,'','#'+parts.join('&'))}catch(e){}}
 var defCfgStr=cfgStr();
@@ -494,7 +488,7 @@ function readHash(){
     if(m>=0)st.mood=m;if(f>=0)st.font=f;if(!isNaN(pn)&&pn>=0&&pn<CROPS.length)b=pn;
     if(o.word!==undefined){try{st.word=decodeURIComponent(o.word.replace(/\+/g,' ')).replace(/[\u0000-\u001f]/g,'').slice(0,24)}catch(e){}}
     if(o.fill){var fp=o.fill.split(',');if(ALLU.indexOf(fp[0])>=0)st.under=fp[0];if(fp[1]&&SCREEN.indexOf(fp[1])>=0)st.screen=fp[1]}
-    if(o.x)applyCfg(o.x);
+    if(o.tone==='dark'||o.tone==='pale')st.tone=o.tone;if(o.x)applyCfg(o.x);
     return b}
   /* older links: #m.5~b.4~t.a~f.0~w.try%20me~u.ice~s.pour */
   h.split('~').forEach(function(p){var i=p.indexOf('.');if(i>0)o[p.slice(0,i)]=p.slice(i+1)});
@@ -640,12 +634,15 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&!$('adv').hidden){$('adv').hidden=true;$('controls').setAttribute('aria-expanded','false');$('controls').focus()}});
 $('shuf').onclick=function(){lgGuard('fill')};
 $('shufbg').onclick=function(){lgGuard('bg')};
+$('shufmood').onclick=function(){st.mood=(st.mood+1)%MOODS.length;refreshAll();buildThumbs()};
+$('shuftone').onclick=function(){setTone(interiorSide(MOODS[st.mood])==='light'?'pale':'dark')};
+$('shuffont').onclick=function(){setFont(st.font+1)};
 $('surp').onclick=function(){lgGuard('surprise',function(){buildThumbs();setFont(st.font)})};
 $('controls').onclick=function(){var open=$('adv').hidden;$('adv').hidden=!open;this.setAttribute('aria-expanded',String(open));if(open)$('adv').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
 $('reset').onclick=resetCfg;
 
 /* ---------- boot ---------- */
-buildChips();buildSettingsLater();
+buildSettingsLater();
 var left=CROPS.length;
 CROPS.forEach(function(c){var im=new Image();im.onload=function(){c.img=im;analyse(c);if(--left===0)boot()};im.onerror=function(){if(--left===0)boot()};im.src='crops/c'+(c.id<10?'0':'')+c.id+'.jpg'});
 function buildSettingsLater(){}
@@ -657,7 +654,7 @@ function boot(){
   if(!st.under||st.under==='coral'&&poolFor(st.mood).indexOf('coral')<0)st.under=pick(poolFor(st.mood));
   if(SCREEN.indexOf(st.screen)<0||!location.hash)st.screen=pick(SCREEN);
   if(!location.hash)st.under=pick(poolFor(st.mood));
-  $('word').value=st.word;buildFonts();buildSettings();buildCredits();
+  $('word').value=st.word;buildSettings();buildCredits();
   refreshAll();buildThumbs();setFont(st.font);window.__ready=true;if(!location.hash)lgGuard('init')}
 
 })();
