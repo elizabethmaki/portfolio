@@ -217,9 +217,13 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
   .works{padding-bottom:var(--s5)}
 }
 
-.wr-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);margin-top:var(--s4)}
+.wr-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);margin-top:var(--s4)}
 .wr-card{display:block;color:inherit;text-decoration:none;background:#fff;border:1px solid var(--surface-border);border-radius:14px;padding:var(--s4)}
 .wr-card:hover{border-color:var(--sky-text)}
+.wr-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--s4);align-items:center;padding:var(--s3)}
+.wr-img{display:block;width:100%;height:auto;border-radius:8px}
+.wr-body{display:flex;flex-direction:column}
+.wr-body .wr-foot{margin-top:var(--s2)}
 .wr-card h3{font-family:var(--font-display);font-weight:600;font-size:1.5rem;line-height:1.15;color:var(--ink);margin:0 0 var(--s2)}
 .wr-card p{margin:0 0 var(--s2);font-size:.95rem;line-height:1.55;color:var(--muted)}
 .wr-card .wr-pull{color:var(--ink);font-style:italic}
@@ -237,7 +241,7 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
 .about .lnk{margin:0;font-size:.95rem;color:var(--muted)}
 .about .lnk a{color:var(--ink)}
 .about{padding-bottom:var(--s5)}
-@media (max-width:900px){.wr-cards{grid-template-columns:1fr}.about .ph,.about .ab{grid-column:1 / -1}.about{row-gap:var(--s3)}}
+@media (max-width:900px){.wr-card{grid-template-columns:1fr;gap:var(--s3)}.wr-cards{grid-template-columns:1fr}.about .ph,.about .ab{grid-column:1 / -1}.about{row-gap:var(--s3)}}
 
 
 /* hamburger on phones and small tablets */
@@ -435,16 +439,11 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
     <h2 class="h2">Writing</h2>
     <div class="wr-cards">
       <a class="wr-card" href="in-praise-of-being-off-balance/">
-        <h3>In praise of being off-balance</h3>
+        <img class="wr-img" src="img/off-balance-hero.jpg" width="1200" height="630" alt="A child caught mid-stumble on a concrete wall, in rust, sky blue and bone, beside the title In praise of being off-balance." loading="lazy">
+        <div class="wr-body"><h3>In praise of being off-balance</h3>
         <p>I looked up, blinded by the late afternoon spring sun. A shadow swung across the glowing yellow circle. Hand reaching, toes pointed. Hovering in the space between one sure grip and what comes next.</p>
         <p class="wr-pull">Off-balance is the space where learning happens.</p>
-        <div class="wr-foot"><span>Read the essay</span><span>5 min read</span></div>
-      </a>
-      <a class="wr-card" href="brand-voice-is-language-cognition/">
-        <h3>Brand Voice Is Language + Cognition</h3>
-        <p>For the umpteenth time, my producer, our team&rsquo;s heaviest hitter for writing, came to me with a voice problem. My plate was full and I&rsquo;d been ignoring it.</p>
-        <p class="wr-pull">The subject line was a cardboard cutout of our brand, flimsy and two-dimensional.</p>
-        <div class="wr-foot"><span>Read the essay</span><span>9 min read</span></div>
+        <div class="wr-foot"><span>Read the essay</span><span>5 min read</span></div></div>
       </a>
     </div>
   </div>
