@@ -245,17 +245,54 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
 .fun a:focus-visible,.fun .x:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.fun{transition:none}}
 @media (max-width:900px){.fun{right:var(--s2);bottom:var(--s2)}}
+
+/* hamburger on phones and small tablets */
+.band{position:relative}
+.menu{display:none;all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:36px;border-radius:8px;place-items:center;color:var(--ink);background:rgba(246,243,236,.92)}
+.menu:focus-visible{outline:2px solid var(--sky-text);outline-offset:2px}
+@media (max-width:900px){
+  .menu{display:grid}
+  .band nav{display:none}
+  .band nav.open{display:flex;flex-direction:column;gap:2px;position:absolute;z-index:60;right:0;top:calc(100% + 6px);min-width:200px;padding:6px;background:#fff!important;border:1px solid var(--surface-border);border-radius:12px;box-shadow:0 8px 28px rgba(20,18,16,.12)}
+  .band nav.open a{font-size:1rem;padding:12px 14px;border-radius:8px}
+  .band nav.open a:hover{background:var(--sky-tint)}
+}
+
+/* phones: bigger hero, tighter spacing, no vh-based gaps (in-app browsers misreport vh) */
+@media (max-width:640px){
+  .say.one{font-size:clamp(1.7rem,5vw + .4rem,2rem);line-height:1.2}
+  .say.two{margin-top:var(--s3)}
+  .intro{padding-top:var(--s3)}
+  .contact{margin-top:var(--s3)}
+  .sec{margin-top:var(--s5)}
+  .r3{row-gap:var(--s3)}
+  .works{padding-bottom:var(--s3)}
+  .about{row-gap:var(--s2)}
+  .about .ph img{max-width:260px}
+  .wr-cards{gap:var(--s3)}
+  .wr-card{padding:var(--s3)}
+  .r3-info{gap:var(--s3)}
+  .r3-cap{min-height:0;margin-top:var(--s1)}
+  .sec{margin-top:var(--s4)}
+  .strip{padding-top:var(--s2)}
+  .proj .tz{row-gap:var(--s2)}
+}
+@media (max-width:900px){.sec{margin-top:var(--s5)}.intro{padding-top:var(--s3)}.contact{margin-top:var(--s4)}}
+.body .more,.more{margin:0}
+.fun h2{font-size:1.3rem;line-height:1.15}
+.fun h2 a{text-decoration:none;white-space:normal;display:block}
 </style>
 
 <div class="page nw" id="pg">
   <header class="band gut">
     <a class="name" href="#top">Elizabeth Maki</a>
-    <nav aria-label="Main">
+    <nav aria-label="Main" id="mainnav">
       <a href="#rebrand">Work</a>
-      <a href="#ai">AI work</a>
+      <a href="#ai">AI</a>
       <a href="#about">About</a>
       <a href="https://www.linkedin.com/in/elizabethmaki" target="_blank" rel="noopener">Contact</a>
     </nav>
+    <button class="menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="mainnav" aria-label="Open menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 
   <main class="intro gut" id="top">
@@ -477,8 +514,8 @@ window.addEventListener('resize',function(){document.querySelectorAll('.expand')
 </script>
 
 
-<aside class="fun" id="fun" role="complementary" aria-label="Something fun" hidden>
-  <h2><a href="ai-work/">Something fun <span aria-hidden="true">&raquo;</span></a></h2>
+<aside class="fun" id="fun" role="complementary" aria-label="Try Me" hidden>
+  <h2><a href="ai-work/">Try<br>Me <span aria-hidden="true">&raquo;</span></a></h2>
   <button type="button" class="x" id="funx" aria-label="Close"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </aside>
 <script>
@@ -487,6 +524,15 @@ try{if(localStorage.getItem(k))return}catch(e){}
 f.hidden=false;setTimeout(function(){f.classList.add('on')},1800);
 document.getElementById('funx').onclick=function(){f.classList.remove('on');setTimeout(function(){f.hidden=true},400);try{localStorage.setItem(k,'1')}catch(e){}};
 })();
+</script>
+<script>
+(function(){var b=document.getElementById('menuBtn'),n=document.getElementById('mainnav');if(!b||!n)return;
+function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Open menu')}
+b.addEventListener('click',function(e){e.stopPropagation();set(!n.classList.contains('open'))});
+n.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('click',function(e){if(!n.contains(e.target))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}});
+window.addEventListener('resize',function(){if(innerWidth>900)set(false)})})();
 </script>
 </body>
 </html>
