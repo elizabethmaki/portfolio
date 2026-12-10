@@ -293,6 +293,20 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
   .r3-info>.xclose{order:5}
   .r3-slides{order:6}
 }
+/* phones: Results and the slides sit behind buttons; the Try Me pop up becomes a slim bar */
+.slides-more{display:none}
+@media (max-width:900px){
+  .r3-info>.blk+.blk{display:none}
+  .r3sec.is-open .r3-info>.blk+.blk{display:block}
+  .r3-slides{order:7}
+  .r3sec:not(.slides-open) .r3-slides{display:none}
+  .slides-more{display:inline-block;order:6;width:auto;align-self:flex-start;font:inherit;font-size:.875rem;font-weight:350;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--sky-tint-strong);text-decoration-thickness:2px;text-underline-offset:3px}
+  .slides-more:hover{background:var(--sky-tint)}
+  .slides-more:focus-visible{outline:2px solid var(--sky-text);outline-offset:3px}
+  .fun{left:var(--s2);right:var(--s2);bottom:var(--s1);max-width:none;padding:10px 48px 10px var(--s3);display:flex;align-items:center}
+  .fun h2{font-size:1.1rem;line-height:1.2}
+  .fun h2 a br{display:none}
+}
 </style>
 
 <div class="page nw" id="pg">
@@ -507,6 +521,9 @@ document.querySelectorAll('.r3sec').forEach(function(root){
   var btn=root.querySelector('.more'),ex=root.querySelector('.expand');
   function setOpen(o){root.classList.toggle('is-open',o);btn.setAttribute('aria-expanded',String(o));ex.inert=!o;ex.style.maxHeight=o?ex.scrollHeight+'px':'0';if(o){var fp=ex.querySelector('.body');if(fp){fp.tabIndex=-1;fp.focus({preventScroll:true})}}}
   btn.onclick=function(){setOpen(btn.getAttribute('aria-expanded')!=='true')};
+  var sm=document.createElement('button');sm.type='button';sm.className='slides-more';sm.textContent='See more work \u00bb';sm.setAttribute('aria-expanded','false');group.id='sl-'+root.id;sm.setAttribute('aria-controls',group.id);
+  sm.onclick=function(){var o=!root.classList.contains('slides-open');root.classList.toggle('slides-open',o);sm.setAttribute('aria-expanded',String(o));sm.textContent=o?'Hide extra work':'See more work \u00bb';window.dispatchEvent(new Event('resize'))};
+  group.parentNode.insertBefore(sm,group);
   var xc=root.querySelector('.xclose');if(xc)xc.onclick=function(){setOpen(false);btn.focus()};
 });
 /* project galleries and learn more */
@@ -527,7 +544,7 @@ window.addEventListener('resize',function(){document.querySelectorAll('.expand')
 
 
 <aside class="fun" id="fun" role="complementary" aria-label="Try Me" hidden>
-  <h2><a href="ai-work/">Try<br>Me <span aria-hidden="true">&raquo;</span></a></h2>
+  <h2><a href="ai-work/">Try <br>Me <span aria-hidden="true">&raquo;</span></a></h2>
   <button type="button" class="x" id="funx" aria-label="Close"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </aside>
 <script>
