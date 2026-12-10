@@ -328,7 +328,7 @@ dialog.lb::backdrop{background:rgba(20,18,16,.92)}
       <div class="blk"><p class="lab">Results</p><ul class="outcome body"><li>A board member asked which agency we used. We hadn&#x27;t.</li><li>In the two years since the rebrand, inquirED&#x27;s LinkedIn follower count has grown by 42%.</li></ul></div>
       <button type="button" class="xclose" id="xcrebrand" aria-label="Collapse The Brief"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <figure class="r3-key"><div class="hero vid"><video id="r3v" muted loop playsinline preload="metadata" poster="img/rebrand-b-roll-poster.jpg" aria-label="Classroom B-roll from the new inquirED homepage"><source src="video/rebrand-b-roll.mp4" type="video/mp4"></video><img class="logo" src="img/inquired-logo-white.png" alt="inquirED"></div></figure>
+    <figure class="r3-key"><div class="hero"><video id="r3v" muted playsinline preload="metadata" data-loop-from="3" poster="img/inquired-logo-hero-poster.jpg" aria-label="inquirED wordmark. Classroom photos cut quickly behind the letters, then settle on a hand holding a pencil while green cloth texture drifts inside them."><source src="video/inquired-logo-hero.mp4" type="video/mp4"></video></div></figure>
     <div class="r3-slides" role="group" aria-roledescription="carousel" aria-label="inquirED rebrand slides" tabindex="0">
       <div class="r3-sstage"><div class="r3-bar"><div class="r3-nav"><button type="button" class="r3p" aria-label="Previous slide">&larr;</button><button type="button" class="r3n" aria-label="Next slide">&rarr;</button></div><span class="r3-count" aria-live="polite"></span></div></div>
       <p class="r3-cap" aria-live="polite"></p>
@@ -502,6 +502,7 @@ document.querySelectorAll('.r3sec').forEach(function(root){
   var tx=null;st.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});st.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)show(i+(dx<0?1:-1));tx=null});
   show(0);
   var v=root.querySelector('video');
+  if(v&&v.dataset.loopFrom){v.addEventListener('ended',function(){v.currentTime=+v.dataset.loopFrom;var p=v.play();if(p&&p.catch)p.catch(function(){})})}
   if(v&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){var pl=function(){var p=v.play();if(p&&p.catch)p.catch(function(){})};if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)pl();else v.pause()})},{threshold:.25}).observe(v)}else pl()}
   var btn=root.querySelector('.more'),ex=root.querySelector('.expand');
   function setOpen(o){root.classList.toggle('is-open',o);btn.setAttribute('aria-expanded',String(o));ex.inert=!o;ex.style.maxHeight=o?ex.scrollHeight+'px':'0';if(o){var fp=ex.querySelector('.body');if(fp){fp.tabIndex=-1;fp.focus({preventScroll:true})}}}
